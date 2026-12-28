@@ -51,8 +51,8 @@ export function Rain() {
   return <lineSegments ref={ref} geometry={geometry} material={material} frustumCulled={false} renderOrder={5} />
 }
 
-const SHELLS = 7
-const SPARKS = 230
+const SHELLS = 9
+const SPARKS = 320
 const LIFE = 2.6
 
 /** Fireworks over the fort, for visitors who arrive with all eight coins. */
@@ -76,16 +76,16 @@ export function Fireworks() {
     return g
   }, [])
   const shells = useMemo(() => {
-    const hue = ['#ffc51f', '#ff5a3c', '#2fd6b8', '#ff5fa8', '#7fb2ff', '#ffe9a8', '#b98cff']
+    const hue = ['#ffc51f', '#ff5a3c', '#2fd6b8', '#ff5fa8', '#7fb2ff', '#ffe9a8', '#b98cff', '#ff8a2a', '#5be37d']
     return Array.from({ length: SHELLS }, (_, i) => ({
-      age: LIFE + i * 0.38,
+      age: LIFE + i * 0.3,
       burst: true,
       material: new ShaderMaterial({
         transparent: true,
         depthWrite: false,
         uniforms: { uAge: { value: 9 }, uColor: { value: new Color(hue[i]) }, uSize: { value: 1 }, uPx: { value: 1 }, uNight: sky.night },
         vertexShader: `
-          attribute float aRnd; uniform float uAge, uSize, uPx; varying float vLife, vRnd;
+          attribute float aRnd; uniform float uAge, uSize, uPx, uNight; varying float vLife, vRnd;
           void main(){
             float t = max(uAge, 0.);
             vec3 p = position * uSize * (1. - exp(-t * 2.3));
@@ -94,7 +94,7 @@ export function Fireworks() {
             vRnd = aRnd;
             vec4 mv = modelViewMatrix * vec4(p, 1.);
             gl_Position = projectionMatrix * mv;
-            gl_PointSize = uPx * (150. + aRnd * 110.) / -mv.z * step(0., uAge);
+            gl_PointSize = uPx * (290. + aRnd * 190.) * (1.25 - uNight * .25) / -mv.z * step(0., uAge);
           }`,
         fragmentShader: `
           uniform vec3 uColor; uniform float uAge, uNight; varying float vLife, vRnd;
@@ -117,10 +117,10 @@ export function Fireworks() {
       const m = refs.current[i]!
       s.age += dt
       if (s.age >= LIFE + 0.35 && show) {
-        s.age = -Math.random() * 0.9
+        s.age = -Math.random() * 0.6
         s.burst = false
-        m.position.set(spot.x + (Math.random() - 0.5) * 74, spot.y + 38 + Math.random() * 22, spot.z - 14 - Math.random() * 22)
-        s.material.uniforms.uSize.value = 10 + Math.random() * 7
+        m.position.set(spot.x + (Math.random() - 0.35) * 84, spot.y + 36 + Math.random() * 24, spot.z - 14 - Math.random() * 22)
+        s.material.uniforms.uSize.value = 15 + Math.random() * 10
       }
       if (!s.burst && s.age >= 0) {
         s.burst = true
