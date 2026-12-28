@@ -1,0 +1,166 @@
+import { CanvasTexture, SRGBColorSpace } from 'three'
+import type { Project } from '../content'
+
+export const FONT = '"Overpass Variable", sans-serif'
+
+export function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  draw(c.getContext('2d')!)
+  const t = new CanvasTexture(c)
+  t.colorSpace = SRGBColorSpace
+  t.anisotropy = 8
+  return t
+}
+
+const palette: Record<string, [bg: string, ink: string, pop: string]> = {
+  ehr: ['#0e6f6b', '#ffffff', '#ffd23f'],
+  ephd: ['#f4b41a', '#1c2440', '#c8371f'],
+  meridian: ['#16305c', '#ffffff', '#ffc51f'],
+  kaizen: ['#f3efe4', '#17352e', '#e2572b'],
+  hvsite: ['#c8382c', '#fff8ea', '#ffd23f'],
+  hrms: ['#3557b7', '#ffffff', '#9fe0d0'],
+  smartvision: ['#171b2e', '#ffffff', '#4be3a4'],
+  healthcare: ['#e9f3ee', '#143b3a', '#d8433b'],
+  portfolio: ['#ffc51f', '#1a1f2e', '#ffffff'],
+}
+
+/** Emblems are original drawings, not product screenshots: the client work is private. */
+const emblems: Record<string, (g: CanvasRenderingContext2D, ink: string, pop: string, bg: string) => void> = {
+  ehr(g, ink, pop) {
+    g.strokeStyle = ink
+    g.strokeRect(-130, -150, 260, 300)
+    g.fillStyle = ink
+    g.fillRect(-55, -175, 110, 48)
+    g.strokeStyle = pop
+    g.beginPath()
+    ;[[-100, 10], [-50, 10], [-25, -60], [15, 85], [42, 10], [100, 10]].forEach(([x, y]) => g.lineTo(x, y))
+    g.stroke()
+  },
+  ephd(g, ink, pop) {
+    for (const y of [95, 0, -95]) {
+      g.fillStyle = y === 0 ? pop : ink
+      g.beginPath()
+      g.ellipse(0, y + 32, 130, 38, 0, 0, Math.PI)
+      g.lineTo(-130, y - 22)
+      g.ellipse(0, y - 22, 130, 38, 0, Math.PI, Math.PI * 2)
+      g.fill()
+    }
+  },
+  meridian(g, ink, pop) {
+    g.strokeStyle = ink
+    for (const rx of [150, 92, 32]) {
+      g.beginPath()
+      g.ellipse(0, 0, rx, 150, 0, 0, 7)
+      g.stroke()
+    }
+    g.strokeStyle = pop
+    g.beginPath()
+    g.moveTo(-150, 0)
+    g.lineTo(150, 0)
+    g.stroke()
+  },
+  kaizen(g, ink, pop) {
+    ;[70, 130, 190, 260].forEach((h, i) => {
+      g.fillStyle = i === 3 ? pop : ink
+      g.fillRect(-150 + i * 80, 140 - h, 58, h)
+    })
+  },
+  hvsite(g, ink, pop) {
+    g.fillStyle = ink
+    g.beginPath()
+    g.moveTo(-170, 0)
+    g.quadraticCurveTo(0, -190, 170, 0)
+    g.quadraticCurveTo(0, 190, -170, 0)
+    g.fill()
+    g.fillStyle = pop
+    g.beginPath()
+    g.arc(0, 0, 66, 0, 7)
+    g.fill()
+    g.fillStyle = '#7c1a12'
+    g.fillRect(-12, -40, 24, 80)
+    g.fillRect(-40, -12, 80, 24)
+  },
+  hrms(g, ink, pop) {
+    ;[[-95, 25, 0.8, ink], [95, 25, 0.8, ink], [0, 0, 1.1, pop]].forEach(([x, y, s, c]) => {
+      g.save()
+      g.translate(x as number, y as number)
+      g.scale(s as number, s as number)
+      g.fillStyle = c as string
+      g.beginPath()
+      g.arc(0, -70, 48, 0, 7)
+      g.fill()
+      g.beginPath()
+      g.arc(0, 90, 88, Math.PI, 0)
+      g.fill()
+      g.restore()
+    })
+  },
+  smartvision(g, ink, pop) {
+    g.fillStyle = '#ffc51f'
+    g.fillRect(-120, -10, 210, 90)
+    g.fillRect(-80, -75, 120, 70)
+    g.fillStyle = ink
+    for (const x of [-70, 45]) {
+      g.beginPath()
+      g.arc(x, 85, 28, 0, 7)
+      g.fill()
+    }
+    g.strokeStyle = pop
+    for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      g.beginPath()
+      g.moveTo(x * 165, y * 140 - y * 60)
+      g.lineTo(x * 165, y * 140)
+      g.lineTo(x * 165 - x * 60, y * 140)
+      g.stroke()
+    }
+    g.fillStyle = pop
+    g.font = `800 38px ${FONT}`
+    g.fillText('auto', -90, -102)
+  },
+  healthcare(g, ink, pop) {
+    g.fillStyle = pop
+    g.fillRect(-36, -150, 72, 200)
+    g.fillRect(-100, -86, 200, 72)
+    g.fillStyle = ink
+    ;[30, 62, 96, 50, 80, 110, 66, 38, 74, 28].forEach((h, i) => g.fillRect(-140 + i * 30, 118 - h / 2, 14, h))
+  },
+  portfolio(g, ink, pop) {
+    g.fillStyle = ink
+    g.beginPath()
+    g.moveTo(-160, 150)
+    g.lineTo(160, 150)
+    g.lineTo(34, -150)
+    g.lineTo(-34, -150)
+    g.fill()
+    g.fillStyle = pop
+    ;[[-130, 16], [-60, 26], [30, 38], [110, 34]].forEach(([y, h], i) => g.fillRect(-4 - i * 2, y, 8 + i * 4, h))
+  },
+}
+
+export function boardArt(p: Project) {
+  const [bg, ink, pop] = palette[p.id]
+  return canvasTexture(1280, 652, (g) => {
+    g.fillStyle = bg
+    g.fillRect(0, 0, 1280, 652)
+    g.fillStyle = ink
+    g.textBaseline = 'alphabetic'
+    const words = p.board.split(' ')
+    let size = 170
+    const fits = () => {
+      g.font = `900 ${size}px ${FONT}`
+      return words.every((w) => g.measureText(w).width < 760) && words.length * size * 0.95 < 540
+    }
+    while (!fits()) size -= 4
+    const lh = size * 0.95
+    const top = 326 - (words.length * lh) / 2 + size * 0.78
+    words.forEach((w, i) => g.fillText(w, 64, top + i * lh))
+    g.save()
+    g.translate(1040, 326)
+    g.lineWidth = 20
+    g.lineJoin = g.lineCap = 'round'
+    emblems[p.id](g, ink, pop, bg)
+    g.restore()
+  })
+}
