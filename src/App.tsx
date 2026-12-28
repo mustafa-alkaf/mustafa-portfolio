@@ -2,7 +2,10 @@ import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from '
 import { useStore, worldReady } from './state/journey'
 import { useJourneyScroll } from './state/useJourneyScroll'
 import { Chapters } from './ui/Chapters'
+import { CloseUp } from './ui/CloseUp'
+import { Dock } from './ui/Dock'
 import { Hud } from './ui/Hud'
+import { QuickView } from './ui/QuickView'
 
 // Billboards and coins paint text to canvas, so the font has to be there first.
 const World = lazy(async () => {
@@ -47,6 +50,9 @@ export function App() {
       </div>
       <Hud />
       <Chapters />
+      <Dock />
+      <CloseUp />
+      <QuickView />
     </>
   )
 }
