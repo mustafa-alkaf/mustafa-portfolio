@@ -111,6 +111,28 @@ function road() {
 }
 
 const roadMaterial = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide })
+/** In the rain the asphalt darkens, mirrors the sky at a low angle, and drops ring its puddles. */
+roadMaterial.onBeforeCompile = (s) => {
+  Object.assign(s.uniforms, { uRain: sky.rain, uTime: sky.time, uTop: sky.top, uHorizon: sky.horizon })
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSpot;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSpot = (modelMatrix * vec4(position, 1.)).xyz;')
+  s.fragmentShader = s.fragmentShader
+    .replace('#include <common>', `#include <common>
+      varying vec3 vSpot; uniform float uRain, uTime; uniform vec3 uTop, uHorizon;
+      float dropHash(vec2 p){ return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.55); }`)
+    .replace('#include <opaque_fragment>', `
+      if (uRain > .01) {
+        vec3 v = normalize(cameraPosition - vSpot);
+        float puddle = smoothstep(-.35, .75, sin(vSpot.x * .9 + sin(vSpot.z * .37) * 2.) * sin(vSpot.z * .53 + vSpot.x * .3));
+        vec2 cell = floor(vSpot.xz * 1.6); float r = dropHash(cell);
+        float age = fract(uTime * 1.3 + r);
+        float d = length(fract(vSpot.xz * 1.6) - .5 - (r - .5) * .4);
+        float ring = smoothstep(.05, .0, abs(d - age * .42)) * (1. - age) * smoothstep(40., 8., distance(cameraPosition, vSpot));
+        float mirror = pow(1. - max(v.y, 0.), 3.) * (.35 + puddle * .6);
+        outgoingLight *= 1. - uRain * .38;
+        outgoingLight = mix(outgoingLight, mix(uHorizon, uTop, .25), uRain * clamp(mirror + ring * .35 * puddle, 0., .85));
+      }
+      #include <opaque_fragment>`)
+}
 
 const water = new ShaderMaterial({
   uniforms: { uTop: sky.top, uHorizon: sky.horizon, uNight: sky.night, uTime: sky.time },

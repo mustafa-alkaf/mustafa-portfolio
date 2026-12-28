@@ -47,4 +47,5 @@ export const sky = {
   horizon: { value: new Color() },
   night: { value: 0 },
   time: { value: 0 },
+  rain: { value: 0 },
 }

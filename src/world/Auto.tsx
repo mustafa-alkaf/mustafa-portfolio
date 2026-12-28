@@ -5,13 +5,13 @@ import { journey, reducedMotion } from '../state/journey'
 import { Kit } from './kit'
 import { halo, lit, pool, solid } from './materials'
 import { canvasTexture, FONT } from './paint'
-import { at, heading, ROAD_LENGTH } from './route'
+import { at, heading, ROAD_LENGTH, shift } from './route'
 
 const YELLOW = '#ffc51f'
 const BLACK = '#1d2029'
 
 /** The hero vehicle: a Hyderabad auto-rickshaw. Forward is +Z; profiles are drawn as (z, y). */
-function model() {
+export function model() {
   const k = new Kit()
   const side = (pts: (s: Shape) => void, width: number, color: string, x = 0) => {
     const s = new Shape()
@@ -87,6 +87,8 @@ export function Auto() {
   const wheels = useRef<(Mesh | null)[]>([])
   const spot = useRef<SpotLight>(null!)
   const cabin = useRef<PointLight>(null!)
+  const lastSide = useRef(journey.side)
+  const lean = useRef(0)
   const aim = useMemo(() => {
     const o = new Object3D()
     o.position.set(0, 0, 14)
@@ -129,10 +131,16 @@ export function Auto() {
   useFrame(({ clock }) => {
     const u = journey.u
     at(u, p)
+    shift(u, journey.side, p)
     heading(u, h)
     heading(Math.min(u + 0.008, 1), h2)
     root.current.position.copy(p)
     root.current.lookAt(p.x + h.x, p.y + h.y, p.z + h.z)
+    // Nose follows the steering when it changes lane.
+    const slide = journey.side - lastSide.current
+    lastSide.current = journey.side
+    lean.current += (Math.max(-0.12, Math.min(0.12, slide)) - lean.current) * 0.15
+    root.current.rotateY(-lean.current * 2.6)
     const turn = h.z * h2.x - h.x * h2.z
     const t = clock.elapsedTime
     const go = Math.min(Math.abs(journey.speed) / 18, 1)

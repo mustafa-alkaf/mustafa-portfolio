@@ -19,6 +19,8 @@ const samples = curve.getSpacedPoints(N)
 
 export const ROAD_LENGTH = curve.getLength()
 export const ROAD_HALF = 3.6
+/** Lane centre for the auto; oncoming traffic uses the mirror image. */
+export const LANE = -1.7
 
 export function at(u: number, out: Vector3) {
   const f = Math.min(Math.max(u, 0), 1) * N
@@ -61,6 +63,16 @@ export function beside(z: number, side: number) {
   heading(u, h)
   const len = Math.hypot(h.x, h.z)
   return { x: c.x - (h.z / len) * side, y: c.y, z: c.z + (h.x / len) * side, yaw: Math.atan2(-h.x, -h.z) }
+}
+
+const d = new Vector3()
+/** Moves a point on the road sideways: `side` metres to the right of travel. */
+export function shift(u: number, side: number, p: Vector3) {
+  heading(u, d)
+  const len = Math.hypot(d.x, d.z)
+  p.x -= (d.z / len) * side
+  p.z += (d.x / len) * side
+  return p
 }
 
 const smooth = (e0: number, e1: number, x: number) => {
