@@ -112,7 +112,7 @@ export function CameraRig() {
     // Project close-up: fly to a spot squarely in front of the billboard.
     const target = boards.find((x) => x.project.id === focus.get())
     if (target) {
-      const reach = portrait ? 15 : 14
+      const reach = portrait ? 23 : 14
       eye.set(target.x, target.y + 5.6, target.z)
       const hop = parked && !reducedMotion ? 1 - Math.exp(-dt * 3.4) : 1
       board.lerp(eye, hop)

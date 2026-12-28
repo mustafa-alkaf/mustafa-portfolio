@@ -164,7 +164,8 @@ export function People() {
           const step = t * c.pace * 5.5 + c.phase
           dummy.position.set(s.x, s.y - 0.13 + Math.abs(Math.sin(step)) * 0.05, s.z)
           dummy.rotation.set(0, s.yaw + (back ? 0 : Math.PI), Math.sin(step) * 0.05)
-          dummy.scale.setScalar(c.size)
+          // Step out of shot between the auto and the camera behind it.
+          dummy.scale.setScalar(c.size * Math.max(0.0001, Math.min(1, 1 - (z - mine - 1) / 2.5)))
         }
         dummy.updateMatrix()
         refs.current[k]!.setMatrixAt(i, dummy.matrix)
