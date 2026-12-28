@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Mustafa · Full-Stack Developer in Hyderabad</title>
+    <meta name="description" content="Full-stack developer building healthcare web applications with React, Next.js, TypeScript and C# / ASP.NET Core. Pursuing an M.Tech in Computer Science and moving into AI / ML." />
+    <meta name="author" content="Habeeb Mustafa Alkaf" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Mustafa · Full-Stack Developer in Hyderabad" />
+    <meta property="og:description" content="Take a drive through my career in a yellow auto-rickshaw. React, Next.js, TypeScript, C# / ASP.NET Core, and heading into AI." />
+    <meta property="og:image" content="./og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#3b9ad6" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <script>
+      // Set the theme before first paint so there is no flash.
+      ;(function () {
+        var t
+        try { t = localStorage.getItem('theme') } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.dataset.theme = t
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
