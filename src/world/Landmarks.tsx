@@ -1,11 +1,12 @@
-import { useFrame } from '@react-three/fiber'
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import {
   CircleGeometry, Color, ConeGeometry, DoubleSide, Group, IcosahedronGeometry, InstancedMesh, Matrix4,
-  MeshBasicMaterial, MeshLambertMaterial, Object3D, Quaternion, Vector3,
+  Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, Quaternion, Raycaster, Vector2, Vector3,
 } from 'three'
 import { coins } from '../content'
-import { coinU, collected, journey, reducedMotion } from '../state/journey'
+import { coinU, collected, driving, focus, jackpot, journey, reducedMotion } from '../state/journey'
+import { openProject } from '../state/useJourneyScroll'
 import {
   boardPlane, boards, bunting, MERIDIAN, milestones, cableBridge, campus, charminar, fort, oldCity, streetLamps, techCity, billboards,
   type Baked,
@@ -13,7 +14,7 @@ import {
 import { Kit, seeded } from './kit'
 import { halo, lit, pool, solid } from './materials'
 import { boardArt, canvasTexture, FONT } from './paint'
-import { at, beside, groundAt, heading, LAKE, roadAtZ, ROAD_HALF, uAtZ } from './route'
+import { at, beside, groundAt, heading, LAKE, LANE, roadAtZ, ROAD_HALF, ROAD_LENGTH, uAtZ } from './route'
 
 function Mesh3({ baked }: { baked: Baked }) {
   return (
@@ -228,25 +229,66 @@ function Metro() {
 
 function Boards() {
   const materials = useMemo(() => boards.map((b) => new MeshLambertMaterial({ map: boardArt(b.project), emissive: '#ffffff', emissiveMap: boardArt(b.project), emissiveIntensity: 0.1 })), [])
-  useFrame(() => materials.forEach((m) => (m.emissiveIntensity = 0.1 + journey.night * 0.62)))
+  const faces = useRef<(Mesh | null)[]>([])
+  const hovered = useRef(-1)
+  const camera = useThree((s) => s.camera)
+
+  // The page's text sits above the canvas, so billboard clicks are picked up from the window.
+  useEffect(() => {
+    const ray = new Raycaster()
+    ray.far = 60
+    const point = new Vector2()
+    const hit = (e: MouseEvent) => {
+      const el = e.target as Element | null
+      if (driving.get() || focus.get() || !el || el.closest('a, button, input, dialog, .panel, .gantry, .hero, .bar, .dock, .chat, .menu')) return -1
+      point.set((e.clientX / window.innerWidth) * 2 - 1, 1 - (e.clientY / window.innerHeight) * 2)
+      ray.setFromCamera(point, camera)
+      const found = ray.intersectObjects(faces.current.filter((m) => m !== null))[0]
+      return found ? faces.current.indexOf(found.object as Mesh) : -1
+    }
+    const click = (e: MouseEvent) => {
+      const i = hit(e)
+      if (i >= 0) openProject(boards[i].project.id)
+    }
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return
+      const i = hit(e)
+      if (i === hovered.current) return
+      hovered.current = i
+      document.documentElement.style.cursor = i >= 0 ? 'pointer' : ''
+    }
+    window.addEventListener('click', click)
+    window.addEventListener('pointermove', move, { passive: true })
+    return () => {
+      window.removeEventListener('click', click)
+      window.removeEventListener('pointermove', move)
+      document.documentElement.style.cursor = ''
+    }
+  }, [camera])
+  useFrame(() => materials.forEach((m, i) => (m.emissiveIntensity = 0.1 + journey.night * 0.62 + (hovered.current === i ? 0.16 : 0))))
   return (
     <>
       {boards.map((b, i) => (
         <group key={b.project.id} position={[b.x, b.y, b.z]} rotation-y={b.yaw}>
-          <mesh geometry={boardPlane} material={materials[i]} position={[0, 5.6, 0]} />
+          <mesh ref={(m) => void (faces.current[i] = m)} geometry={boardPlane} material={materials[i]} position={[0, 5.6, 0]} />
         </group>
       ))}
     </>
   )
 }
 
+/** Lane of each coin in free drive: -1 ours, 1 oncoming. */
+const DODGE = [-1, 1, 1, -1, 1, -1, -1, 1]
+
 /** Skill coins hang over the road and are collected as the auto passes; scrolling back returns them. */
 function Coins() {
   const refs = useRef<(Group | null)[]>([])
   const spots = useMemo(() => coinU.map((u) => {
     const h = heading(u, new Vector3())
-    return { p: at(u, new Vector3()), yaw: Math.atan2(-h.x, -h.z) }
+    const len = Math.hypot(h.x, h.z)
+    return { p: at(u, new Vector3()), yaw: Math.atan2(-h.x, -h.z), rx: -h.z / len, rz: h.x / len }
   }), [])
+  const taken = useRef<number[]>(coins.map(() => 0))
   const rim = useMemo(() => new Kit().add(new Kit().cyl(1.15, 1.15, 0.22, '#d98e04', 0, -0.11, 0, 36).build(), '#e09a0c', 0, 0, 0, [Math.PI / 2, 0, 0]).build(), [])
   const face = useMemo(() => new CircleGeometry(1.06, 40), [])
   const faces = useMemo(() => coins.map((name) => new MeshBasicMaterial({
@@ -268,13 +310,25 @@ function Coins() {
       lines.forEach((l, i) => g.fillText(l, 160, 168 + (i - (lines.length - 1) / 2) * size))
     }),
   })), [])
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, dt) => {
     let got = 0
+    const free = driving.get()
     refs.current.forEach((g, i) => {
       if (!g) return
-      const past = (journey.u - coinU[i]) * 1300 + 2.4 // metres past the coin
-      if (past > 0) got++
-      const pop = Math.min(Math.max(past / 4.5, 0), 1)
+      const past = (journey.u - coinU[i]) * ROAD_LENGTH + 2.4 // metres past the coin
+      // Scrolling collects every coin. In free drive they sit in both lanes and have to be steered into.
+      const side = LANE * (1 - journey.drive * (DODGE[i] < 0 ? 0 : 2))
+      let pop: number
+      if (free) {
+        if (taken.current[i] > 0 || (past > 0 && past < 5 && Math.abs(journey.side - side) < 1.5)) taken.current[i] = Math.min(1, taken.current[i] + dt * 1.8)
+        pop = taken.current[i]
+        if (pop > 0) got++
+      } else {
+        pop = taken.current[i] = Math.min(Math.max(past / 4.5, 0), 1)
+        if (past > 0) got++
+      }
+      g.position.x = spots[i].p.x + spots[i].rx * side
+      g.position.z = spots[i].p.z + spots[i].rz * side
       g.visible = pop < 1
       const s = pop < 0.35 ? 1 + pop * 1.5 : Math.max(0.001, 1.52 * (1 - (pop - 0.35) / 0.65))
       g.scale.setScalar(s)
@@ -283,6 +337,7 @@ function Coins() {
       g.rotation.y = spots[i].yaw + Math.sin(t * 1.4 + i * 0.7) * 0.45 + pop * 5
     })
     collected.set(got)
+    if (got === coins.length) jackpot.set(true)
   })
   return (
     <>

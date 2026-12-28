@@ -6,6 +6,8 @@ import { Auto } from './Auto'
 import { CameraRig } from './CameraRig'
 import { Ground } from './Ground'
 import { Landmarks } from './Landmarks'
+import { People, Traffic } from './Street'
+import { Fireworks, Rain } from './Weather'
 
 const small = window.matchMedia('(max-width: 820px)').matches
 
@@ -45,6 +47,10 @@ export default function World() {
       <Ground />
       <Landmarks />
       <Auto />
+      <Traffic />
+      <People />
+      <Rain />
+      <Fireworks />
       <Governor max={max} />
     </Canvas>
   )

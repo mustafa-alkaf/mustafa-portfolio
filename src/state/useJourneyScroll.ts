@@ -1,7 +1,7 @@
 import Lenis from 'lenis'
 import { useEffect } from 'react'
-import { stops, uAtZ } from '../world/route'
-import { chapter, journey, playing, reducedMotion } from './journey'
+import { LANE, ROAD_HALF, ROAD_LENGTH, stops, uAtZ } from '../world/route'
+import { chapter, driving, focus, journey, pedals, playing, quickView, reducedMotion } from './journey'
 
 let lenis: Lenis | null = null
 let anchors: { y: number; u: number }[] = []
@@ -9,10 +9,37 @@ let anchors: { y: number; u: number }[] = []
 /** Page height scrolled per second while the film plays itself. */
 const FILM_SPEED = 210
 
+/** Free drive, in metres per second. */
+const TOP_SPEED = 27
+const PUSH = 15
+
+function jump(y: number) {
+  if (lenis) lenis.scrollTo(y, { immediate: true, force: true })
+  else window.scrollTo(0, y)
+}
+
+/** Page position that shows a point on the road; the reverse of what scrolling does. */
+function yFor(u: number) {
+  let i = 0
+  while (i < anchors.length - 2 && anchors[i + 1].u < u) i++
+  const a = anchors[i]
+  const b = anchors[i + 1]
+  return a && b ? a.y + (b.y - a.y) * Math.min(Math.max((u - a.u) / Math.max(b.u - a.u, 1e-6), 0), 1) : 0
+}
+
+/** Parks the camera in front of a project's billboard, with the page waiting at the same project. */
+export function openProject(id: string) {
+  playing.set(false)
+  driving.set(false)
+  jump(yFor(uAtZ(stops[id])))
+  focus.set(id)
+}
+
 export function goTo(id: string) {
   const el = document.getElementById(id)
   if (!el) return
   playing.set(false)
+  driving.set(false)
   // Long hops get longer flights, but never tedious ones.
   const far = Math.abs(el.getBoundingClientRect().top) / window.innerHeight
   if (lenis) lenis.scrollTo(el, { duration: Math.min(1.2 + far * 0.16, 3.6) })
@@ -43,10 +70,25 @@ export function useJourneyScroll() {
       while (i < anchors.length - 2 && anchors[i + 1].y < y) i++
       const a = anchors[i]
       const b = anchors[i + 1]
-      if (a && b) journey.target = a.u + (b.u - a.u) * Math.min(Math.max((y - a.y) / Math.max(b.y - a.y, 1), 0), 1)
+      if (a && b && !driving.get()) journey.target = a.u + (b.u - a.u) * Math.min(Math.max((y - a.y) / Math.max(b.y - a.y, 1), 0), 1)
       let current = 'home'
       for (const el of chapters) if (el.getBoundingClientRect().top < window.innerHeight * 0.55) current = el.dataset.chapter!
       chapter.set(current)
+    }
+
+    let speed = 0
+    const drive = (dt: number) => {
+      if (journey.bumped) {
+        speed = -Math.min(Math.abs(speed) * 0.35, 6)
+        journey.bumped = false
+      }
+      const braking = pedals.gas * speed < 0
+      speed += (pedals.gas * PUSH * (braking ? 2.2 : 1) - speed * (pedals.gas ? PUSH / TOP_SPEED : 0.9)) * dt
+      speed = Math.max(speed, -8)
+      journey.target = Math.min(Math.max(journey.target + (speed * dt) / ROAD_LENGTH, anchors[0].u), anchors[anchors.length - 1].u)
+      const edge = ROAD_HALF - 1.05
+      journey.side = Math.min(Math.max(journey.side + pedals.steer * Math.min(speed / 7, 1) * 5.2 * dt, -edge), edge)
+      jump(yFor(journey.target))
     }
 
     let raf = 0
@@ -54,12 +96,16 @@ export function useJourneyScroll() {
     const tick = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.05)
       last = now
+      if (driving.get()) drive(dt)
+      else {
+        speed = 0
+        journey.side += (LANE - journey.side) * (1 - Math.exp(-dt * 3))
+      }
       if (playing.get()) {
         const end = document.documentElement.scrollHeight - window.innerHeight
         const next = window.scrollY + Math.max(FILM_SPEED * dt, 1)
         if (next >= end - 1) playing.set(false)
-        if (lenis) lenis.scrollTo(next, { immediate: true, force: true })
-        else window.scrollTo(0, next)
+        jump(next)
       }
       lenis?.raf(now)
       read()
@@ -75,6 +121,17 @@ export function useJourneyScroll() {
     window.addEventListener('touchmove', stop, { passive: true })
     window.addEventListener('keydown', key)
 
+    // The page holds still behind a close-up, the quick view and free drive.
+    const hold = () => {
+      const held = driving.get() || quickView.get() || focus.get() !== null
+      const root = document.documentElement
+      root.classList.toggle('held', held)
+      root.dataset.mode = driving.get() ? 'drive' : focus.get() ? 'focus' : ''
+      if (held) lenis?.stop()
+      else lenis?.start()
+    }
+    const release = [driving, quickView, focus].map((s) => s.subscribe(hold))
+
     measure()
     const watch = new ResizeObserver(measure)
     watch.observe(document.body)
@@ -85,6 +142,7 @@ export function useJourneyScroll() {
     return () => {
       cancelAnimationFrame(raf)
       watch.disconnect()
+      release.forEach((f) => f())
       window.removeEventListener('wheel', stop)
       window.removeEventListener('touchmove', stop)
       window.removeEventListener('keydown', key)

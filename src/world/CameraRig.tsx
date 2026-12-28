@@ -1,8 +1,9 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useMemo } from 'react'
 import { PerspectiveCamera, Vector3 } from 'three'
-import { journey, reducedMotion, worldReady } from '../state/journey'
-import { at, groundAt, heading, ROAD_LENGTH, stops, uAtZ } from './route'
+import { driving, focus, journey, reducedMotion, worldReady } from '../state/journey'
+import { boards } from './buildings'
+import { at, groundAt, heading, ROAD_LENGTH, shift, stops, uAtZ } from './route'
 
 /**
  * The film's shot list. Between stops the camera eases from one framing to the next.
@@ -41,6 +42,13 @@ const shots: Shot[] = [
   shot(stops.contact, 0.08, 19, 5, 40, 12.5, 56, 0.19),
 ]
 
+/** Free drive: a chase camera straight behind the auto. */
+const chase = { swing: 0, dist: 11.5, height: 4.7, ahead: 17, look: 2.6, fov: 60, shift: 0 }
+const eye = new Vector3()
+const board = new Vector3()
+const boardEye = new Vector3()
+let parked = false
+
 const auto = new Vector3()
 const ahead = new Vector3()
 const dir = new Vector3()
@@ -57,7 +65,7 @@ export function CameraRig() {
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05)
     const before = journey.u
-    if (reducedMotion) {
+    if (reducedMotion && !driving.get()) {
       // No travelling shots: cut to the nearest stop instead.
       journey.u = stopUs.reduce((best, s) => (Math.abs(s - journey.target) < Math.abs(best - journey.target) ? s : best))
     } else {
@@ -71,14 +79,21 @@ export function CameraRig() {
     const [a, b] = [track[i], track[i + 1]]
     let k = Math.min(Math.max((u - a.u) / (b.u - a.u), 0), 1)
     k = k * k * (3 - 2 * k)
-    const m = (key: Exclude<keyof Shot, 'z'>) => a[key] + (b[key] - a[key]) * k
+    const glide = (from: number, on: boolean, rate: number) => (reducedMotion ? +on : from + (+on - from) * (1 - Math.exp(-dt * rate)))
+    journey.drive = glide(journey.drive, driving.get(), 3)
+    journey.focus = glide(journey.focus, focus.get() !== null, 3.4)
+    const m = (key: Exclude<keyof Shot, 'z'>) => {
+      const v = a[key] + (b[key] - a[key]) * k
+      return v + (chase[key] - v) * journey.drive
+    }
 
     const portrait = size.width / size.height < 0.9
     at(u, auto)
+    shift(u, journey.side * 0.5, auto)
     heading(u, dir, 0.012)
     const yaw = Math.atan2(-dir.x, -dir.z) + m('swing') * (portrait ? 0.7 : 1)
     // Phones open on a wider, level shot so the headline gets clear sky above the Charminar.
-    const opening = portrait ? 1 - Math.min(Math.max((u - track[0].u) / (track[2].u - track[0].u), 0), 1) : 0
+    const opening = portrait ? (1 - Math.min(Math.max((u - track[0].u) / (track[2].u - track[0].u), 0), 1)) * (1 - journey.drive) : 0
     const dist = m('dist') * (portrait ? 1.12 + opening * 1.75 : 1)
     pos.set(auto.x + Math.sin(yaw) * dist, auto.y + m('height'), auto.z + Math.cos(yaw) * dist)
     pos.y = Math.max(pos.y, groundAt(pos.x, pos.z) + 1.6)
@@ -94,11 +109,29 @@ export function CameraRig() {
     pos.x += e * 16
     if (intro.frames === 3 || reducedMotion) worldReady.set(true)
 
+    // Project close-up: fly to a spot squarely in front of the billboard.
+    const target = boards.find((x) => x.project.id === focus.get())
+    if (target) {
+      const reach = portrait ? 15 : 14
+      eye.set(target.x, target.y + 5.6, target.z)
+      const hop = parked && !reducedMotion ? 1 - Math.exp(-dt * 3.4) : 1
+      board.lerp(eye, hop)
+      eye.set(target.x + Math.sin(target.yaw) * reach, target.y + 5.9, target.z + Math.cos(target.yaw) * reach)
+      boardEye.lerp(eye, hop)
+      parked = true
+    }
+    const f = journey.focus < 0.001 ? 0 : journey.focus
+    if (f === 0) parked = false
+    if (f > 0) {
+      pos.lerp(boardEye, f)
+      look.lerp(board, f)
+    }
+
     camera.position.copy(pos)
     camera.lookAt(look)
-    camera.fov = m('fov') + (portrait ? 14 : 0)
+    camera.fov = m('fov') + (50 - m('fov')) * f + (portrait ? 14 : 0)
     camera.aspect = size.width / size.height
-    camera.setViewOffset(size.width, size.height, portrait ? 0 : -m('shift') * size.width, portrait ? size.height * (0.06 - opening * 0.31) : 0, size.width, size.height)
+    camera.setViewOffset(size.width, size.height, portrait ? 0 : -(m('shift') + (0.235 - m('shift')) * f) * size.width, portrait ? size.height * (0.06 - opening * 0.31 + f * 0.24) : 0, size.width, size.height)
   }, -1)
   return null
 }
