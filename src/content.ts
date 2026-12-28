@@ -182,6 +182,99 @@ export const projects: Project[] = [
   },
 ]
 
+export interface Study {
+  /** What the product or project is for. */
+  need: string
+  /** What Mustafa did. */
+  built: string[]
+  /** What was hard about it, or what it taught. */
+  hard?: string
+  /** What came of it. Only add what can be backed up. */
+  result?: string
+  /** How it fits together, in order. `mine` marks the parts Mustafa worked on. */
+  flow: { label: string; mine?: boolean }[]
+  /** Headline figures, such as ['41', 'diseases covered']. */
+  numbers?: [string, string][]
+  /**
+   * Screenshots or short muted clips, placed in public/projects/.
+   * Client work stays out unless the client has agreed to it.
+   */
+  media?: { type: 'image' | 'video'; src: string; alt: string }[]
+  /** Shown when code and screens can't be. */
+  note?: string
+}
+
+const PRIVATE = 'Client code and screens are private, so this shows the shape of the work, not the product.'
+
+/** Close-ups, opened from a project's billboard. Every project id needs one. */
+export const studies: Record<string, Study> = {
+  ehr: {
+    need: 'Clinics run on connected workflows: registering a patient, keeping the chart, scheduling, consulting. An EHR platform holds all of that in one place.',
+    built: [
+      'The Allergy & Immunology modules: patient registration, patient chart, scheduling, intake and consult, biologics, and settings.',
+      'Backend features and enhancements in C# and ASP.NET Core Web API on SQL Server.',
+      'Configurable options for existing features, with behaviour kept consistent across the application.',
+    ],
+    hard: 'Healthcare workflows are interconnected, so a change has to respect the routing, state and behaviour already around it. Understanding the system comes before changing it.',
+    result: 'Recognized by the Managing Director for EHR feature work.',
+    flow: [{ label: 'React and TypeScript screens', mine: true }, { label: 'ASP.NET Core Web API', mine: true }, { label: 'SQL Server', mine: true }],
+    note: PRIVATE,
+  },
+  ephd: {
+    need: 'A public health database is only useful if people can work with it easily. EPHD puts it behind a modern web app.',
+    built: ['The complete frontend.', 'Its integration with the backend API.'],
+    hard: 'The new frontend had to work with existing healthcare workflows and an established backend.',
+    flow: [{ label: 'React and Next.js frontend', mine: true }, { label: 'API integration', mine: true }, { label: 'Backend and database' }],
+    note: PRIVATE,
+  },
+  meridian: {
+    need: 'Meridian needed a company website, and later a new design for it.',
+    built: ['The design, in Figma.', 'The whole site, single-handedly.', 'A rebuild to the new design during the redesign.'],
+    hard: 'Turning a design into code is about spacing, responsiveness and restrained motion as much as layout.',
+    result: 'Recognized by the Managing Director for solo website delivery.',
+    flow: [{ label: 'Figma design', mine: true }, { label: 'Next.js and Tailwind CSS build', mine: true }, { label: 'Company website', mine: true }],
+  },
+  kaizen: {
+    need: 'A healthcare client needed a website.',
+    built: ['The design and the build, single-handedly.'],
+    result: 'One of three production websites built solo.',
+    flow: [{ label: 'Design', mine: true }, { label: 'Next.js and Tailwind CSS build', mine: true }, { label: 'Client website', mine: true }],
+  },
+  hvsite: {
+    need: 'The Health Vision product needed a website of its own to present it.',
+    built: ['The design and the build, single-handedly.'],
+    result: 'One of three production websites built solo.',
+    flow: [{ label: 'Design', mine: true }, { label: 'Next.js and Tailwind CSS build', mine: true }, { label: 'Product website', mine: true }],
+  },
+  hrms: {
+    need: 'An internal platform for employee and administrative workflows.',
+    built: ['Fixes for frontend bugs across the application.'],
+    hard: 'Internal systems need clear states and careful coordination with how the backend behaves.',
+    flow: [{ label: 'Bug in a work item' }, { label: 'React and TypeScript fix', mine: true }, { label: 'Pull request and review', mine: true }],
+    note: PRIVATE,
+  },
+  smartvision: {
+    need: 'Recognise what is in front of a camera, as it happens: in images, recorded video or a live feed.',
+    built: ['The detection pipeline, with Python, OpenCV and the YOLOv3 deep learning model.', 'Tuned detection parameters to keep results accurate in real time.', 'Led development in a team of 3.'],
+    hard: 'Motion blur, changing light and moving video. A vision system has to cope with the conditions it will really run in.',
+    flow: [{ label: 'Image, video or live camera' }, { label: 'OpenCV reads the frames', mine: true }, { label: 'YOLOv3 detects objects', mine: true }, { label: 'Boxes and labels', mine: true }],
+  },
+  healthcare: {
+    need: 'Symptoms are easier to describe than to look up. This app takes them typed or spoken and suggests likely conditions.',
+    built: ['Random Forest and Decision Tree classifiers, trained on symptom data.', 'Voice input through a speech-to-text module, for accessibility.', 'Result pages with a description, precautions, diet suggestions and recommended activity.', 'Led development in a team of 3.'],
+    hard: 'Software that touches health decisions has to be clear about its limits. This is an academic project, not medical advice.',
+    flow: [{ label: 'Typed or spoken symptoms' }, { label: 'Speech to text', mine: true }, { label: 'Random Forest and Decision Tree', mine: true }, { label: 'Likely disease and guidance', mine: true }],
+    numbers: [['132', 'symptoms'], ['41', 'diseases'], ['2', 'classifiers']],
+  },
+  portfolio: {
+    need: 'Most portfolios are read. This one is meant to be driven, and still be a complete, readable page.',
+    built: ['One road curve that ties every section of the page to a place in the city.', 'Buildings, vehicles, people, weather and sound, all generated in code.', 'Day and night as the light and dark themes, plus rain, free drive and a driver who answers questions.'],
+    hard: 'Keeping it smooth: each landmark is merged into a few meshes, and resolution drops automatically on slower machines.',
+    flow: [{ label: 'Scroll or drive', mine: true }, { label: 'Point on the road', mine: true }, { label: 'Auto and camera', mine: true }, { label: 'Three.js scene', mine: true }],
+    numbers: [['0', '3D models downloaded'], ['0', 'audio files'], ['9', 'billboards']],
+  },
+}
+
 /** Collected as coins on the road, in this order. */
 export const coins = ['React', 'TypeScript', 'Next.js', 'ASP.NET Core', 'C#', 'SQL Server', 'Tailwind CSS', 'Python']
 

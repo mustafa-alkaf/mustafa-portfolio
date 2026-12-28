@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { coins } from '../content'
-import { chapter, collected, playing, reducedMotion, setTheme, theme, useStore } from '../state/journey'
+import { chapter, collected, driving, playing, reducedMotion, setTheme, theme, useStore } from '../state/journey'
 import { goTo } from '../state/useJourneyScroll'
 
 export const route = [
@@ -114,7 +114,7 @@ export function Hud() {
           <span className="menu-icon" aria-hidden="true" />
           {route.find(([id]) => id === current)?.[1]}
         </button>
-        <button type="button" className="play" onClick={() => playing.set(!isPlaying)}>
+        <button type="button" className="play" onClick={() => { driving.set(false); playing.set(!isPlaying) }}>
           <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
             {isPlaying ? <path d="M4 3h4v14H4zM12 3h4v14h-4z" /> : <path d="M5 2.5v15l12-7.5z" />}
           </svg>
