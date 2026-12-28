@@ -129,7 +129,7 @@ function mix() {
   const market = near(10, -148)
   const city = Math.max(market, near(-390, -540) * 0.35, near(-966, -1034) * 0.6)
   set(layers.crowd.gain, city * (0.42 - journey.night * 0.12))
-  set(layers.crickets.gain, journey.night * (1 - market) * 0.05 * (1 - journey.rain))
+  set(layers.crickets.gain, journey.night * (1 - market) * 0.13 * (1 - journey.rain))
   set(layers.rain.gain, journey.rain * 0.17)
 }
 

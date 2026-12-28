@@ -214,7 +214,7 @@ dialog { border: 0; color: var(--ink); background: var(--paper); }
 .sheet .link { margin-top: 12px; }
 .sheet .note { margin-top: 20px; color: var(--muted); font-size: 16px; }
 .sheet .key { margin-top: 10px; color: var(--muted); font-size: 16px; }
-.sheet-bar { position: sticky; bottom: 0; display: flex; gap: 10px; padding: 14px 34px; background: var(--paper); border-top: 1px solid var(--line); }
+.sheet-bar { position: sticky; z-index: 2; bottom: 0; display: flex; gap: 10px; padding: 14px 34px; background: var(--paper); border-top: 1px solid var(--line); }
 .sheet-bar .primary { margin-left: auto; }
 .media { margin: 20px 0 0; }
 .media img, .media video { display: block; width: 100%; border-radius: 10px; background: var(--chip); }
@@ -235,7 +235,7 @@ dialog { border: 0; color: var(--ink); background: var(--paper); }
 .quick { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; padding: 0 var(--gutter) 60px; overscroll-behavior: contain; overflow-y: auto; }
 .quick[open] { animation: fade 0.3s; }
 @keyframes fade { from { opacity: 0; } }
-.quick-top { position: sticky; z-index: 2; top: 0; display: flex; gap: 12px; max-width: 900px; margin: 0 auto; padding: 16px 0; background: var(--paper); }
+.quick-top { position: sticky; z-index: 2; top: 0; display: flex; flex-wrap: wrap; gap: 12px; max-width: 900px; margin: 0 auto; padding: 16px 0; background: var(--paper); }
 .quick-page { max-width: 900px; margin: 22px auto 0; }
 .quick h2 { margin-bottom: 8px; }
 .quick h3 { margin: 40px 0 12px; font-size: 1.5rem; }
@@ -250,20 +250,40 @@ dialog { border: 0; color: var(--ink); background: var(--paper); }
 .quick-projects { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 40px; }
 .quick .meta { color: var(--muted); font-size: 16px; }
 
+/* Ask the driver */
+.chat { position: fixed; z-index: 18; right: 20px; bottom: 82px; display: flex; flex-direction: column; width: min(400px, calc(100vw - 32px)); max-height: min(560px, calc(100dvh - 170px)); border-radius: 16px; background: var(--paper); box-shadow: var(--shadow); overflow: hidden; animation: lift 0.35s cubic-bezier(0.2, 0.9, 0.3, 1); }
+@keyframes lift { from { opacity: 0; transform: translateY(24px); } }
+.chat header { display: flex; justify-content: space-between; align-items: center; padding: 11px 10px 8px 20px; background: var(--yellow); color: var(--on-yellow); }
+.chat h2 { margin: 3px 0 0; font-size: 1.25rem; letter-spacing: -0.01em; }
+.chat-close { min-height: 44px; padding: 3px 12px 0; font-weight: 700; }
+.chat :focus-visible { outline-color: var(--link); outline-offset: -3px; }
+.chat-log { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 18px 18px 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.line { max-width: 88%; padding: 10px 14px 8px; border-radius: 14px 14px 14px 4px; background: var(--chip); line-height: 1.42; overflow-wrap: anywhere; }
+.line.user { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: var(--sign); color: #fff; }
+.line button, .starters button { margin-top: 9px; min-height: 44px; padding: 4px 14px 1px; border-radius: 9px; background: var(--paper); font-weight: 700; font-size: 16px; box-shadow: inset 0 0 0 1.5px var(--line); }
+.starters { display: flex; flex-wrap: wrap; gap: 8px; }
+.starters button { margin: 0; }
+.chat form { display: flex; gap: 8px; padding: 10px 18px 0; }
+.chat input { flex: 1; min-width: 0; height: 48px; padding: 3px 14px 0; border: 0; border-radius: 10px; font: inherit; color: inherit; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--muted); }
+.chat input::placeholder { color: var(--muted); opacity: 1; }
+.chat-note { padding: 9px 18px 12px; color: var(--muted); font-size: 14px; line-height: 1.35; }
+[data-mode='focus'] .chat { display: none; }
+
 /* Free drive */
-.cockpit { position: fixed; z-index: 15; inset: auto 0 0; padding: 0 20px max(18px, env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: flex-end; gap: 16px; pointer-events: none; }
+.cockpit { position: fixed; z-index: 15; inset: auto 0 0; padding: 0 20px max(18px, env(safe-area-inset-bottom)); display: flex; justify-content: flex-start; align-items: flex-end; gap: 16px; pointer-events: none; }
 .cockpit > * { pointer-events: auto; }
 .dash { padding: 14px 22px 16px; border-radius: 16px; background: #2b303c; color: #fff; box-shadow: var(--shadow); text-align: center; }
 .speed { font-weight: 700; color: #c7cfdd; line-height: 1; }
 .speed span { display: inline-block; min-width: 1.4em; color: #fff; font-size: 2.7rem; font-weight: 900; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; text-align: right; }
 .where { font-weight: 800; }
 .where span { margin-left: 14px; color: var(--yellow); }
-.keys { font-size: 15px; color: #c7cfdd; }
+.keys { max-width: 17.5rem; margin-top: 4px; line-height: 1.35; font-size: 15px; color: #c7cfdd; }
 .dash-actions { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
 .pad { display: none; gap: 10px; }
 .pad button { display: grid; place-items: center; width: 62px; height: 70px; border-radius: 16px; background: #2b303ce6; color: var(--yellow); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .pad button:active { background: var(--yellow); color: var(--on-yellow); }
 @media (pointer: coarse) {
+  .cockpit { justify-content: space-between; }
   .pad { display: flex; }
   .keys { display: none; }
 }
@@ -296,10 +316,13 @@ dialog { border: 0; color: var(--ink); background: var(--paper); }
   .dock { left: 0; right: 0; bottom: 0; transform: none; border-radius: 0; justify-content: space-around; gap: 0; padding: 4px 4px max(4px, env(safe-area-inset-bottom)); box-shadow: none; }
   .tile { flex: 1; flex-direction: column; justify-content: center; gap: 1px; height: 52px; padding: 0 2px; font-size: 13px; }
   .tile span { padding: 0; line-height: 1.2; }
+  .chat { right: 16px; bottom: 74px; max-height: calc(100dvh - 150px); }
   .closeup { inset: 45dvh 0 0; width: 100%; border-radius: 18px 18px 0 0; }
   .sheet { padding: 24px 20px 20px; }
   .sheet-bar { padding: 10px 16px max(10px, env(safe-area-inset-bottom)); gap: 8px; }
   .sheet-bar .btn { padding-inline: 13px; }
+  .short { width: fit-content; margin-top: 12px; padding: 9px 14px 6px; border-radius: 9px; background: var(--paper); color: var(--ink); }
+  .quick-top .btn { padding-inline: 14px; font-size: 15.5px; white-space: nowrap; }
   .quick-facts { grid-template-columns: 1fr 1fr; }
   .quick-row, .quick-projects { grid-template-columns: 1fr; }
   .cockpit { padding-inline: 10px; gap: 8px; justify-content: space-between; }

@@ -4,6 +4,7 @@ import { useJourneyScroll } from './state/useJourneyScroll'
 import { Chapters } from './ui/Chapters'
 import { CloseUp } from './ui/CloseUp'
 import { Dock } from './ui/Dock'
+import { Driver } from './ui/Driver'
 import { Hud } from './ui/Hud'
 import { QuickView } from './ui/QuickView'
 
@@ -51,6 +52,7 @@ export function App() {
       <Hud />
       <Chapters />
       <Dock />
+      <Driver />
       <CloseUp />
       <QuickView />
     </>
