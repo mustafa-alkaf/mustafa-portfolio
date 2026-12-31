@@ -9,10 +9,12 @@ A portfolio you drive through. Scrolling takes a yellow auto-rickshaw across a m
 ## Things to try
 
 - **Play the drive** runs the whole route like a film.
-- **Drive** hands you the auto: arrow keys, WASD or touch pads, H for the horn. The eight skill coins sit in both lanes, and the other lane has traffic.
+- **Narrate** reads out one line about each stop, using the browser's own voice. The same lines always show as captions.
+- **Drive** hands you the auto: arrow keys, WASD or touch pads, H for the horn. The eight skill coins sit in both lanes, and traffic moves over for you.
+- **Skills** shows each core skill next to the projects it was used in. Click a project to see it up close.
 - **Click a billboard** for a close-up of the project.
 - **Collect all eight coins** and there are fireworks at the fort.
-- **Rain** and **Sound** switch on the monsoon and the street. All sound is synthesised, so there are no audio files.
+- **Rain** and **Sound** switch on the monsoon and the engine. All sound is synthesised, so there are no audio files.
 - **Ask driver** answers questions and takes you to the right place.
 - **Quick view** shows everything on one plain page.
 
@@ -39,6 +41,8 @@ Every push to `main` builds the site and publishes it to GitHub Pages ([deploy.y
 | --- | --- |
 | Any text, job, project or skill | `src/content.ts`, then run `npm run resume` |
 | A project close-up | `studies` in `src/content.ts` |
+| The narration | `say` in `src/content.ts`, one line per stop |
+| Which skills get a spot on the road signs | `skillStops` in `src/content.ts` |
 | The driver's built-in answers | `src/driver.ts` |
 | Where each section sits on the road | `stops` in `src/world/route.ts` |
 | Camera angles | `shots` in `src/world/CameraRig.tsx` |

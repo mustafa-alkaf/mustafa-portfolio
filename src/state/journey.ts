@@ -60,6 +60,9 @@ export function setTheme(next: Theme) {
 }
 
 export const chapter = store('home')
+/** The stop nearest to the auto, for the narration. */
+export const passing = store('home')
+export const narrating = store(false)
 export const playing = store(false)
 export const collected = store(0)
 /** Stays true once all eight coins have been picked up: the fort answers with fireworks. */

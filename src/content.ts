@@ -257,6 +257,7 @@ export const studies: Record<string, Study> = {
     need: 'Recognise what is in front of a camera, as it happens: in images, recorded video or a live feed.',
     built: ['The detection pipeline, with Python, OpenCV and the YOLOv3 deep learning model.', 'Tuned detection parameters to keep results accurate in real time.', 'Led development in a team of 3.'],
     hard: 'Motion blur, changing light and moving video. A vision system has to cope with the conditions it will really run in.',
+    result: 'Hands-on experience in model training, optimisation and performance tuning.',
     flow: [{ label: 'Image, video or live camera' }, { label: 'OpenCV reads the frames', mine: true }, { label: 'YOLOv3 detects objects', mine: true }, { label: 'Boxes and labels', mine: true }],
   },
   healthcare: {
@@ -275,8 +276,42 @@ export const studies: Record<string, Study> = {
   },
 }
 
+/**
+ * The narration: one short line for each stop on the road, shown as a caption and read aloud
+ * when "Narrate" is on. Keep each to a single breath.
+ */
+export const say: Record<string, string> = {
+  home: "Salaam, I'm Mustafa. Hop in, and I'll show you what I build.",
+  about: "I'm a full-stack developer at Meridian, building healthcare software from the UI to the API.",
+  facts: 'A little over a year in: more than a hundred pages and components, and three production sites built solo.',
+  bridge: 'Over the bridge to HITEC City, where I joined Meridian as an intern in November 2025.',
+  'job-fulltime': 'Six months later I went full-time. Now I ship health record features from database to UI.',
+  'job-intern': 'As an intern I designed and built the company website, and the whole EPHD frontend.',
+  timeline: 'From intern to the interview panel, in twelve months.',
+  'projects-title': "Nine projects ahead. Here's each one in a line.",
+  ehr: 'Health Vision EHR: I built its Allergy and Immunology modules, from database to screen.',
+  ephd: 'EPHD, a public health database: I built the entire frontend and connected its API.',
+  meridian: "Meridian's own website: I designed it in Figma and built it single-handedly.",
+  kaizen: "Kaizen Health: a healthcare client's website, designed and built solo.",
+  hvsite: 'The Health Vision product website: another solo design and build.',
+  hrms: 'HRMS, an HR system: I fixed bugs right across its frontend.',
+  smartvision: 'SmartVision spots and names objects in live video, using Python and YOLOv3.',
+  healthcare: 'Health Care Center: tell it your symptoms, typed or spoken, and it suggests likely diseases.',
+  portfolio: "And the one you're riding through: a whole city, generated in code.",
+  'skills-title': 'Now, the skills behind all that work.',
+  'skills-frontend': 'On the screen side: React, Next.js and TypeScript.',
+  'skills-backend': 'Behind the screen: C# and ASP.NET Core, on SQL Server.',
+  'skills-ai': "And where I'm heading: Python, computer vision and machine learning.",
+  'skills-tools': 'Around the code: Git, Azure DevOps, Figma, code reviews and mentoring.',
+  education: "I'm back at college for an M.Tech in Computer Science, alongside the job.",
+  certifications: 'Most of my extra training points one way: Python and machine learning.',
+  activities: 'I also mentor, review code, and interviewed frontend candidates on campus.',
+  now: "Right now I'm shipping health record features and studying machine learning.",
+  contact: "That's my road so far. If you're going my way, get in touch.",
+}
+
 /** Collected as coins on the road, in this order. */
-export const coins = ['React', 'TypeScript', 'Next.js', 'ASP.NET Core', 'C#', 'SQL Server', 'Tailwind CSS', 'Python']
+export const coins = ['React', 'TypeScript', 'Next.js', 'Tailwind CSS', 'C#', 'ASP.NET Core', 'SQL Server', 'Python']
 
 export const skills = [
   ['Frontend', ['React.js', 'Next.js', 'TypeScript', 'JavaScript', 'HTML5', 'CSS3', 'Tailwind CSS', 'PrimeReact', 'Responsive Web Design', 'Vite']],
@@ -286,6 +321,17 @@ export const skills = [
   ['Domain', ['Electronic Health Records (EHR)', 'Healthcare IT']],
   ['Soft skills', ['Mentoring', 'Knowledge transfer', 'Technical interviewing', 'Event organising']],
 ] as [string, string[]][]
+
+/** The skills worth stopping for. `core` names come from the list above; `sign` is painted over the road. */
+export const skillStops = [
+  { id: 'skills-frontend', group: 'Frontend', core: ['React.js', 'Next.js', 'TypeScript', 'Tailwind CSS'], sign: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'JavaScript', 'PrimeReact'] },
+  { id: 'skills-backend', group: 'Backend', core: ['C#', 'ASP.NET Core Web API', 'Microsoft SQL Server'], sign: ['C#', 'ASP.NET Core', 'SQL Server', 'REST APIs', 'Node.js', 'Express.js'] },
+  { id: 'skills-ai', group: 'AI and data', core: ['Python', 'OpenCV', 'YOLOv3', 'scikit-learn', 'Flask'], sign: ['Python', 'OpenCV', 'YOLOv3', 'scikit-learn', 'Pandas', 'NumPy'] },
+]
+
+export const shortSkill = (s: string) => ({ 'React.js': 'React', 'ASP.NET Core Web API': 'ASP.NET Core', 'Microsoft SQL Server': 'SQL Server' })[s] ?? s
+/** Projects that list a skill in their stack, so every claim has something to show for it. */
+export const usedIn = (skill: string) => projects.filter((p) => p.stack.includes(shortSkill(skill)))
 
 export const education = [
   {

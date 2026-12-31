@@ -1,14 +1,17 @@
 import { useState, type ReactNode } from 'react'
 import {
-  about, activities, certifications, coins, contactLine, education, hero, jobs, now, person, posts, projects, skills, timeline,
+  about, activities, certifications, contactLine, education, hero, jobs, now, person, posts, projects, say, shortSkill, skills, skillStops, timeline, usedIn,
 } from '../content'
-import { collected, jackpot, quickView, useStore } from '../state/journey'
+import { jackpot, quickView, useStore } from '../state/journey'
 import { goTo, openProject } from '../state/useJourneyScroll'
 
 function Panel({ stop, side = 'left', children }: { stop: string; side?: 'left' | 'right'; children: ReactNode }) {
   return (
     <div className={`scene ${side}`}>
-      <div className="panel" data-stop={stop}>{children}</div>
+      <div className="panel" data-stop={stop}>
+        <p className="say">{say[stop]}</p>
+        {children}
+      </div>
     </div>
   )
 }
@@ -31,12 +34,23 @@ export const Stack = ({ items }: { items: string[] }) => (
   </ul>
 )
 
-function SkillCoins() {
-  const got = useStore(collected)
+const chips = (group: string) => skills.find(([g]) => g === group)![1]
+
+/** Each core skill next to the projects it was used in. */
+export function Proof({ core, onOpen }: { core: string[]; onOpen?: (id: string) => void }) {
   return (
-    <ul className="coins" aria-label="Core skills">
-      {coins.map((c, i) => <li key={c} className={i < got ? 'got' : undefined}>{c}</li>)}
-    </ul>
+    <dl className="proof">
+      {core.map((name) => (
+        <div key={name}>
+          <dt>{shortSkill(name)}</dt>
+          <dd>
+            {usedIn(name).map((p) =>
+              onOpen ? <button key={p.id} type="button" onClick={() => onOpen(p.id)}>{p.board}</button> : <span key={p.id}>{p.board}</span>,
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
   )
 }
 
@@ -119,14 +133,13 @@ export function Chapters() {
 
       <section id="projects" data-chapter="projects">
         <Gantry stop="projects-title" title="Projects">
-          Nine billboards ahead: company and client work first, then my own. Client code is private, so those are described, not linked. Click any billboard to see it up close.
+          Company and client work first, then my own. Click any billboard to see it up close.
         </Gantry>
         {projects.map((p) => (
           <Panel key={p.id} stop={p.id}>
             <h3>{p.title}</h3>
             <p className="meta">{p.kind}</p>
             <p>{p.what}</p>
-            <ul className="points">{p.points.map((x) => <li key={x}>{x}</li>)}</ul>
             <Stack items={p.stack} />
             <div className="actions">
               <button type="button" className="btn primary" onClick={() => openProject(p.id)}>See it up close</button>
@@ -137,14 +150,23 @@ export function Chapters() {
       </section>
 
       <section id="skills" data-chapter="skills">
-        <Gantry stop="skills-title" title="Skills">Collect all eight on the way through.</Gantry>
-        <div className="coin-run" />
-        <Panel stop="skills" side="right">
-          <h3>Tech stack</h3>
-          <SkillCoins />
-          <dl className="groups">
-            {skills.map(([g, items]) => <div key={g}><dt>{g}</dt><dd>{items.join(', ')}</dd></div>)}
-          </dl>
+        <Gantry stop="skills-title" title="Skills">What I work with, and the projects I used it in.</Gantry>
+        {skillStops.map(({ id, group, core }) => (
+          <Panel key={id} stop={id} side="right">
+            <h2>{group}</h2>
+            <Proof core={core} onOpen={openProject} />
+            <h3 className="also">Also</h3>
+            <Stack items={chips(group).filter((s) => !core.includes(s))} />
+          </Panel>
+        ))}
+        <Panel stop="skills-tools" side="right">
+          <h2>Beyond the code</h2>
+          {['Tools and process', 'Domain', 'Soft skills'].map((g) => (
+            <div key={g} className="chips">
+              <h3>{g}</h3>
+              <Stack items={chips(g)} />
+            </div>
+          ))}
         </Panel>
       </section>
 

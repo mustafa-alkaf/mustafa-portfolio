@@ -1,10 +1,13 @@
 import Lenis from 'lenis'
 import { useEffect } from 'react'
 import { LANE, ROAD_HALF, ROAD_LENGTH, stops, uAtZ } from '../world/route'
-import { chapter, driving, focus, journey, pedals, playing, quickView, reducedMotion } from './journey'
+import { chapter, driving, focus, journey, passing, pedals, playing, quickView, reducedMotion } from './journey'
+import { filmWaits } from './narration'
 
 let lenis: Lenis | null = null
 let anchors: { y: number; u: number }[] = []
+
+const places = Object.entries(stops).map(([id, z]) => ({ id, u: uAtZ(z) }))
 
 /** Page height scrolled per second while the film plays itself. */
 const FILM_SPEED = 210
@@ -74,6 +77,9 @@ export function useJourneyScroll() {
       let current = 'home'
       for (const el of chapters) if (el.getBoundingClientRect().top < window.innerHeight * 0.55) current = el.dataset.chapter!
       chapter.set(current)
+      let near = places[0]
+      for (const s of places) if (Math.abs(s.u - journey.target) < Math.abs(near.u - journey.target)) near = s
+      passing.set(near.id)
     }
 
     /** Moves sideways, but not into a vehicle alongside. */
@@ -106,7 +112,7 @@ export function useJourneyScroll() {
         speed = 0
         steer(journey.side + (LANE - journey.side) * (1 - Math.exp(-dt * 3)))
       }
-      if (playing.get()) {
+      if (playing.get() && !filmWaits()) {
         const end = document.documentElement.scrollHeight - window.innerHeight
         const next = window.scrollY + Math.max(FILM_SPEED * dt, 1)
         if (next >= end - 1) playing.set(false)

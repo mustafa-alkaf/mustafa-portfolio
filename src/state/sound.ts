@@ -1,4 +1,5 @@
 import { chapter, collected, driving, journey } from './journey'
+import { voice } from './narration'
 
 /**
  * Every sound is synthesised here; there are no audio files.
@@ -91,6 +92,7 @@ function mix() {
   const t = ctx!.currentTime
   const set = (p: AudioParam, v: number) => p.setTargetAtTime(v, t, 0.12)
   const go = Math.min(Math.abs(journey.speed) / 26, 1)
+  set(ambient.gain, voice.busy ? 0.3 : 0.8) // the engine drops back while the narrator speaks
   set(layers.putt.frequency, 10 + go * 17)
   set(layers.puttTone.frequency, 48 + go * 46)
   set(layers.engine.gain, 0.16 + go * 0.13)

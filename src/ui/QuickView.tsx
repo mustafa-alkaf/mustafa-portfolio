@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { about, certifications, education, hero, jobs, person, projects, skills } from '../content'
+import { about, certifications, education, hero, jobs, person, projects, skills, skillStops } from '../content'
 import { quickView, useStore } from '../state/journey'
+import { Proof } from './Chapters'
 
 /** The whole portfolio as one plain page, for people with two minutes. */
 export function QuickView() {
@@ -34,6 +35,11 @@ export function QuickView() {
           {about.facts.map(([n, label]) => <div key={n}><dt>{n}</dt><dd>{label}</dd></div>)}
         </dl>
 
+        <h3>Skills, and where I used them</h3>
+        <Proof core={skillStops.flatMap((s) => s.core)} />
+        <h4 className="full">Full list</h4>
+        <dl className="groups">{skills.map(([g, items]) => <div key={g}><dt>{g}</dt><dd>{items.join(', ')}</dd></div>)}</dl>
+
         <h3>Experience</h3>
         {jobs.map((j) => (
           <div key={j.id} className="quick-row">
@@ -56,9 +62,6 @@ export function QuickView() {
             </li>
           ))}
         </ul>
-
-        <h3>Skills</h3>
-        <dl className="groups">{skills.map(([g, items]) => <div key={g}><dt>{g}</dt><dd>{items.join(', ')}</dd></div>)}</dl>
 
         <h3>Education</h3>
         {education.map((e) => (
