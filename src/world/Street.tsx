@@ -1,17 +1,53 @@
 import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { Color, InstancedMesh, Object3D, Shape, Vector3 } from 'three'
-import { driving, journey, reducedMotion } from '../state/journey'
-import { honk } from '../state/sound'
+import { type BufferGeometry, Color, InstancedBufferAttribute, InstancedMesh, Object3D, Shape, Vector3 } from 'three'
+import { journey, reducedMotion } from '../state/journey'
 import { model as autoBody } from './Auto'
 import { Kit, seeded } from './kit'
 import { lit, solid } from './materials'
-import { at, beside, heading, LANE, ROAD_LENGTH, shift } from './route'
+import { at, beside, heading, LANE, ROAD_HALF, ROAD_LENGTH, shift } from './route'
 
 const dummy = new Object3D()
 const p = new Vector3()
 const h = new Vector3()
 const tint = new Color()
+
+/** Like `solid`, but each instance can dissolve: used for whatever comes too close to the camera. */
+const dissolving = solid.clone()
+dissolving.onBeforeCompile = (s) => {
+  s.vertexShader = `attribute float fade;\nvarying float vFade;\n${s.vertexShader}`.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFade = fade;')
+  s.fragmentShader = `varying float vFade;\n${s.fragmentShader}`.replace(
+    '#include <clipping_planes_fragment>',
+    '#include <clipping_planes_fragment>\nif (vFade < 0.999 && fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) >= vFade) discard;',
+  )
+}
+function fades(g: BufferGeometry, n: number) {
+  const a = new InstancedBufferAttribute(new Float32Array(n).fill(1), 1)
+  g.setAttribute('fade', a)
+  return a
+}
+
+const lens = new Vector3()
+const ray = new Vector3()
+const spot = new Vector3()
+const ramp = (x: number) => Math.min(Math.max(x, 0), 1)
+/** Call once a frame: the line from the camera to the auto. */
+function sightline(camera: Vector3) {
+  lens.copy(camera)
+  at(journey.u, ray)
+  shift(journey.u, journey.side, ray)
+  ray.y += 1.5
+  ray.sub(lens)
+}
+/** 1 = solid, 0 = gone. Things dissolve right at the lens and where they would hide the auto. */
+function visibility(foot: Vector3) {
+  spot.copy(foot).sub(lens)
+  spot.y += 0.9
+  const near = ramp((spot.length() - 3.4) / 2.6)
+  const along = ramp(spot.dot(ray) / ray.lengthSq())
+  if (along > 0.75) return near
+  return Math.min(near, ramp((spot.addScaledVector(ray, -along).length() - 1.7) / 1.3))
+}
 
 /** Side view drawn as (length, height), pushed through to the vehicle's width. Forward is +Z. */
 const profile = (k: Kit, pts: [number, number][], width: number, color: string) => {
@@ -47,27 +83,41 @@ function scooter() {
   return { body: k.build(), lamps: new Kit().ball(0.1, '#fff', 0, 0.95, 0.76).build() }
 }
 
-/** Everyone else on the road. All of it is oncoming, so it never blocks the auto's own lane. */
+/** Half length and half width of the visitor's auto. */
+const MINE = { half: 2.3, wide: 1.09 }
+const CRUISE = 8.5
+
+export interface Vehicle { start: number; home: number; side: number; lane: 1 | -1; gap: number; paint: string }
+
+/**
+ * Everyone else on the road, all oncoming. They keep to their lane, move over when the
+ * auto is in it, and stop rather than touch it.
+ */
 export function Traffic() {
   const fleets = useMemo(() => {
     const r = seeded(303)
     const paints = ['#f4f5f7', '#c23a2e', '#3a6db8', '#c9ced6', '#f0b429', '#2f7f6d']
     const kinds = [
-      { ...car(), scale: 1.12, half: 2.4, n: 15, paint: true },
-      { ...scooter(), scale: 1.2, half: 1.3, n: 13, paint: true },
-      { body: autoBody(), lamps: new Kit().ball(0.17, '#fff', 0, 0.86, 1.46, [1, 1, 0.45]).build(), scale: 1.2, half: 1.9, n: 9, paint: false },
+      { ...car(), scale: 1.12, half: 2.4, wide: 1.02, n: 15, paint: true },
+      { ...scooter(), scale: 1.2, half: 1.3, wide: 0.45, n: 13, paint: true },
+      { body: autoBody(), lamps: new Kit().ball(0.17, '#fff', 0, 0.86, 1.46, [1, 1, 0.45]).build(), scale: 1.2, half: 1.9, wide: 0.92, n: 9, paint: false },
     ]
     const total = kinds.reduce((t, k) => t + k.n, 0)
     let slot = 0
     return kinds.map((k, f) => ({
       ...k,
+      fade: fades(k.body, k.n),
       // One speed for all, so nobody ever drives through the vehicle ahead.
-      list: Array.from({ length: k.n }, (_, i) => ({ start: ((slot++ * 17) % total + r() * 0.35) / total, side: -LANE + (r() - 0.5) * (f === 1 ? 1 : 0.3), paint: paints[(i * 5 + f) % 6], hit: 0 })),
+      list: Array.from({ length: k.n }, (_, i): Vehicle => {
+        const start = ((slot++ * 17) % total + r() * 0.35) / total
+        const home = -LANE + (r() - 0.5) * (f === 1 ? 1 : 0.3)
+        return { start, home, side: home, lane: 1, gap: 0, paint: paints[(i * 5 + f) % 6] }
+      }),
     }))
   }, [])
   const bodies = useRef<(InstancedMesh | null)[]>([])
   const lamps = useRef<(InstancedMesh | null)[]>([])
-  const time = useRef(0)
+  const flow = useRef({ travelled: 0, speed: CRUISE })
 
   useLayoutEffect(() => {
     fleets.forEach((f, k) => {
@@ -75,42 +125,77 @@ export function Traffic() {
     })
   }, [fleets])
 
-  useFrame((_, rawDt) => {
+  useFrame(({ camera }, rawDt) => {
     const dt = Math.min(rawDt, 0.05)
-    if (!reducedMotion) time.current += dt
     const mine = journey.u * ROAD_LENGTH
+    const me = journey.side
+    const fl = flow.current
+    // Everyone slows together, so the queue behind a stopped vehicle never bunches up.
+    const pace = journey.clear < 1.5 ? 0 : journey.clear < 16 ? CRUISE * 0.4 : CRUISE
+    fl.speed = pace === 0 ? 0 : fl.speed + (pace - fl.speed) * (1 - Math.exp(-dt * 3))
+    if (!reducedMotion) fl.travelled += fl.speed * dt
+    sightline(camera.position)
+    let clear = Infinity
+    let left = -Infinity
+    let right = Infinity
     fleets.forEach((f, k) => {
+      const reach = f.half + MINE.half
+      const wide = f.wide + MINE.wide
+      const edge = ROAD_HALF - f.wide + 0.1
       f.list.forEach((v, i) => {
-        const u = 1 - ((v.start + (time.current * 8.5) / ROAD_LENGTH) % 1)
-        const gap = u * ROAD_LENGTH - mine
-        // The camera follows close behind the auto, so vehicles bow out once they are past it.
-        const size = gap < -5 ? Math.max(0, 1 + (gap + 5) / 3) : 1
+        const u = 1 - ((v.start + fl.travelled / ROAD_LENGTH) % 1)
+        const gap = (v.gap = u * ROAD_LENGTH - mine)
+        // The auto brakes 0.4 m short, which leaves a vehicle nose to nose with it free to pull across.
+        const beside = gap > -reach - 0.5 && gap < reach + 0.15
+
+        let goal = v.home
+        if (gap > -reach && gap < 85) {
+          // Close up it holds its side, unless everyone has stopped and it has to go round.
+          if (gap > 24 || fl.speed < 1) {
+            if (me > 0.5) v.lane = -1
+            else if (me < 0.1) v.lane = 1
+          }
+          goal = v.lane > 0 ? Math.max(v.home, me + wide + 0.3) : Math.min(-v.home, me - wide - 0.3)
+          goal = Math.min(Math.max(goal, -edge), edge)
+          // Level with the auto, a vehicle may only move away from it.
+          if (beside && (goal - v.side) * (v.side - me) < 0) goal = v.side
+        } else v.lane = 1
+        const quick = fl.speed < 1 ? 2 : 1
+        const slide = Math.max(-5 * quick * dt, Math.min(5 * quick * dt, (goal - v.side) * (1 - Math.exp(-dt * 4 * quick))))
+        v.side += slide
+
+        const off = v.side - me
+        if (gap > 0 && gap < 85 && Math.abs(off) < wide) clear = Math.min(clear, Math.max(gap - reach, 0))
+        else if (beside && off > 0) right = Math.min(right, v.side - wide)
+        else if (beside) left = Math.max(left, v.side + wide)
+
         at(u, p)
         shift(u, v.side, p)
         heading(u, h)
         dummy.position.copy(p)
         dummy.lookAt(p.x - h.x, p.y - h.y, p.z - h.z)
-        dummy.scale.setScalar(Math.max(size, 0.0001) * f.scale)
+        dummy.rotateY((-slide / Math.max(dt, 0.001)) * 0.07)
+        dummy.scale.setScalar(f.scale)
         dummy.updateMatrix()
         bodies.current[k]!.setMatrixAt(i, dummy.matrix)
+        const seen = (f.fade.array[i] = visibility(p))
+        if (seen < 0.6) dummy.matrix.scale(h.setScalar(0.0001))
         lamps.current[k]!.setMatrixAt(i, dummy.matrix)
-        v.hit = Math.max(0, v.hit - dt)
-        if (driving.get() && v.hit === 0 && Math.abs(gap) < f.half + 1.7 && Math.abs(v.side - journey.side) < (k === 1 ? 1.35 : 1.95)) {
-          v.hit = 2
-          journey.bumped = true
-          honk()
-        }
       })
+      f.fade.needsUpdate = true
       bodies.current[k]!.instanceMatrix.needsUpdate = true
       lamps.current[k]!.instanceMatrix.needsUpdate = true
     })
+    journey.clear = clear
+    journey.left = left
+    journey.right = right
   })
 
   return (
     <>
       {fleets.map((f, k) => (
         <group key={k}>
-          <instancedMesh ref={(m) => void (bodies.current[k] = m)} args={[f.body, solid, f.n]} frustumCulled={false} castShadow />
+          <instancedMesh ref={(m) => void (bodies.current[k] = m)} args={[f.body, dissolving, f.n]} frustumCulled={false} castShadow />
           <instancedMesh ref={(m) => void (lamps.current[k] = m)} args={[f.lamps, lit.lamp.material, f.n]} frustumCulled={false} />
         </group>
       ))}
@@ -120,7 +205,7 @@ export function Traffic() {
 
 /** Shoppers in the bazaar, commuters in HITEC City, students at the campus and the bunting. */
 export function People() {
-  const { shapes, crowd } = useMemo(() => {
+  const { shapes, crowd, fade } = useMemo(() => {
     const person = (dress: boolean) => {
       const k = new Kit()
       if (dress) k.cyl(0.17, 0.36, 1.08, '#ffffff', 0, 0.08, 0, 9).cyl(0.2, 0.17, 0.42, '#ffffff', 0, 1.12, 0, 9)
@@ -140,14 +225,17 @@ export function People() {
     put(26, -392, -536, 5.1, 2.6)
     put(18, -900, -960, 5, 2.6)
     put(24, -968, -1032, 4.7, 0.6)
-    return { shapes: [person(false), person(true)], crowd: [0, 1].map((d) => crowd.filter((c) => c.dress === d)) }
+    const shapes = [person(false), person(true)]
+    const lists = [0, 1].map((d) => crowd.filter((c) => c.dress === d))
+    return { shapes, crowd: lists, fade: lists.map((l, k) => fades(shapes[k], l.length)) }
   }, [])
   const refs = useRef<(InstancedMesh | null)[]>([])
   useLayoutEffect(() => {
     crowd.forEach((list, k) => list.forEach((c, i) => refs.current[k]!.setColorAt(i, tint.set(c.paint))))
   }, [crowd])
-  useFrame(({ clock }) => {
+  useFrame(({ clock, camera }) => {
     const t = reducedMotion ? 0 : clock.elapsedTime
+    sightline(camera.position)
     at(journey.u, p)
     const mine = p.z
     crowd.forEach((list, k) => {
@@ -164,19 +252,20 @@ export function People() {
           const step = t * c.pace * 5.5 + c.phase
           dummy.position.set(s.x, s.y - 0.13 + Math.abs(Math.sin(step)) * 0.05, s.z)
           dummy.rotation.set(0, s.yaw + (back ? 0 : Math.PI), Math.sin(step) * 0.05)
-          // Step out of shot between the auto and the camera behind it.
-          dummy.scale.setScalar(c.size * Math.max(0.0001, Math.min(1, 1 - (z - mine - 1) / 2.5)))
+          dummy.scale.setScalar(c.size)
+          fade[k].array[i] = visibility(dummy.position)
         }
         dummy.updateMatrix()
         refs.current[k]!.setMatrixAt(i, dummy.matrix)
       })
+      fade[k].needsUpdate = true
       refs.current[k]!.instanceMatrix.needsUpdate = true
     })
   })
   return (
     <>
       {shapes.map((g, k) => (
-        <instancedMesh key={k} ref={(m) => void (refs.current[k] = m)} args={[g, solid, crowd[k].length]} frustumCulled={false} castShadow />
+        <instancedMesh key={k} ref={(m) => void (refs.current[k] = m)} args={[g, dissolving, crowd[k].length]} frustumCulled={false} castShadow />
       ))}
     </>
   )

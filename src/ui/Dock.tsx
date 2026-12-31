@@ -88,7 +88,7 @@ function FreeDrive() {
       <div className="dash">
         <p className="speed"><span ref={dial}>0</span> km/h</p>
         <p className="where">{route.find(([id]) => id === at)?.[1]}<span>{got}/8 coins</span></p>
-        <p className="keys">Arrow keys or WASD to drive, H for the horn. Mind the oncoming traffic.</p>
+        <p className="keys">Arrow keys or WASD to drive, H for the horn. Traffic makes way for you.</p>
         <div className="dash-actions">
           <button type="button" className="btn" onClick={honk}>Horn</button>
           <button type="button" className="btn primary" onClick={() => driving.set(false)}>Park and read</button>

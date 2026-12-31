@@ -18,8 +18,10 @@ export const journey = {
   drive: 0,
   focus: 0,
   rain: 0,
-  /** Set by a collision with oncoming traffic; read by the driving loop. */
-  bumped: false,
+  /** Set by the traffic: metres of open road ahead, and how far left and right the auto can go. */
+  clear: Infinity,
+  left: -Infinity,
+  right: Infinity,
 }
 
 export const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
