@@ -76,18 +76,23 @@ export function useJourneyScroll() {
       chapter.set(current)
     }
 
+    /** Moves sideways, but not into a vehicle alongside. */
+    const steer = (to: number) => {
+      const from = journey.side
+      journey.side = to > from ? Math.max(from, Math.min(to, journey.right)) : Math.min(from, Math.max(to, journey.left))
+    }
+
     let speed = 0
     const drive = (dt: number) => {
-      if (journey.bumped) {
-        speed = -Math.min(Math.abs(speed) * 0.35, 6)
-        journey.bumped = false
-      }
       const braking = pedals.gas * speed < 0
       speed += (pedals.gas * PUSH * (braking ? 2.2 : 1) - speed * (pedals.gas ? PUSH / TOP_SPEED : 0.9)) * dt
-      speed = Math.max(speed, -8)
-      journey.target = Math.min(Math.max(journey.target + (speed * dt) / ROAD_LENGTH, anchors[0].u), anchors[anchors.length - 1].u)
+      // Brakes for anything still in the way, and never moves past it.
+      const room = Math.max(journey.clear - 0.4, 0)
+      speed = Math.min(Math.max(speed, -8), Math.sqrt(44 * room))
+      const next = Math.min(journey.target + (speed * dt) / ROAD_LENGTH, journey.u + room / ROAD_LENGTH)
+      journey.target = Math.min(Math.max(next, anchors[0].u), anchors[anchors.length - 1].u)
       const edge = ROAD_HALF - 1.05
-      journey.side = Math.min(Math.max(journey.side + pedals.steer * Math.min(speed / 7, 1) * 5.2 * dt, -edge), edge)
+      steer(Math.min(Math.max(journey.side + pedals.steer * Math.min(speed / 7, 1) * 5.2 * dt, -edge), edge))
       jump(yFor(journey.target))
     }
 
@@ -99,7 +104,7 @@ export function useJourneyScroll() {
       if (driving.get()) drive(dt)
       else {
         speed = 0
-        journey.side += (LANE - journey.side) * (1 - Math.exp(-dt * 3))
+        steer(journey.side + (LANE - journey.side) * (1 - Math.exp(-dt * 3)))
       }
       if (playing.get()) {
         const end = document.documentElement.scrollHeight - window.innerHeight

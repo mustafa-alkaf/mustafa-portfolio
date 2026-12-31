@@ -1,5 +1,4 @@
 import { chapter, collected, driving, journey } from './journey'
-import { ROAD_LENGTH, uAtZ } from '../world/route'
 
 /**
  * Every sound is synthesised here; there are no audio files.
@@ -8,7 +7,7 @@ import { ROAD_LENGTH, uAtZ } from '../world/route'
 let ctx: AudioContext | null = null
 let ambient: GainNode
 let direct: GainNode
-let layers: { engine: GainNode; putt: OscillatorNode; puttTone: OscillatorNode; road: GainNode; crowd: GainNode; crickets: GainNode; rain: GainNode }
+let layers: { engine: GainNode; putt: OscillatorNode; puttTone: OscillatorNode; road: GainNode; rain: GainNode }
 let on = false
 let raf = 0
 
@@ -77,44 +76,14 @@ function build() {
   tone.start()
   const putt = lfo(11, 0.5, chop.gain, 'square')
 
-  // Bazaar: three voice-like bands that swell at different rates.
-  const voices = [430, 780, 1500].map((f, i) => {
-    const g = c.createGain()
-    g.gain.value = 0.5
-    hiss('bandpass', f, 3.5).connect(g)
-    lfo(0.7 + i * 0.63, 0.3, g.gain)
-    lfo(3.1 + i * 1.3, 0.2, g.gain)
-    return g
-  })
-
-  // Crickets: a high tone, trilled, in bursts.
-  const chirp = c.createOscillator()
-  chirp.frequency.value = 4300
-  chirp.start()
-  const trill = c.createGain()
-  trill.gain.value = 0.5
-  lfo(27, 0.5, trill.gain)
-  const burst = c.createGain()
-  burst.gain.value = 0.35
-  lfo(0.9, 0.35, burst.gain)
-  chirp.connect(trill).connect(burst)
-
   layers = {
     engine: layer(chop),
     putt,
     puttTone: tone,
     road: layer(hiss('lowpass', 320, 0.4)),
-    crowd: layer(...voices),
-    crickets: layer(burst),
     rain: layer(hiss('highpass', 1400, 0.3)),
   }
   document.addEventListener('visibilitychange', () => (document.hidden ? c.suspend() : c.resume()))
-}
-
-const near = (from: number, to: number) => {
-  const m = (z: number) => uAtZ(z) * ROAD_LENGTH
-  const d = Math.max(m(from) - journey.u * ROAD_LENGTH, journey.u * ROAD_LENGTH - m(to), 0)
-  return Math.max(0, 1 - d / 60)
 }
 
 function mix() {
@@ -126,10 +95,6 @@ function mix() {
   set(layers.puttTone.frequency, 48 + go * 46)
   set(layers.engine.gain, 0.16 + go * 0.13)
   set(layers.road.gain, 0.02 + go * 0.16)
-  const market = near(10, -148)
-  const city = Math.max(market, near(-390, -540) * 0.35, near(-966, -1034) * 0.6)
-  set(layers.crowd.gain, city * (0.42 - journey.night * 0.12))
-  set(layers.crickets.gain, journey.night * (1 - market) * 0.13 * (1 - journey.rain))
   set(layers.rain.gain, journey.rain * 0.17)
 }
 

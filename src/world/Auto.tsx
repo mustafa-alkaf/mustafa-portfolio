@@ -118,12 +118,11 @@ export function Auto() {
       g.lineWidth = 12
       g.strokeRect(18, 18, 732, 252)
       g.textAlign = 'center'
-      g.fillStyle = '#b3231b'
-      g.font = `800 64px ${FONT}`
-      g.fillText('NEXT STOP', 384, 104)
       g.fillStyle = '#1a1f2e'
-      g.font = `900 150px ${FONT}`
-      g.fillText('AI', 384, 236)
+      let size = 190
+      do g.font = `900 ${(size -= 4)}px ${FONT}`
+      while (g.measureText('MUSTAFA').width > 660)
+      g.fillText('MUSTAFA', 384, 144 + size * 0.36)
     })
     return new MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map })
   }, [])
