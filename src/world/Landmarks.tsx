@@ -2,9 +2,9 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import {
   CircleGeometry, Color, ConeGeometry, DoubleSide, Group, IcosahedronGeometry, InstancedMesh, Matrix4,
-  Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, Quaternion, Raycaster, Vector2, Vector3,
+  Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PlaneGeometry, Quaternion, Raycaster, Vector2, Vector3,
 } from 'three'
-import { coins } from '../content'
+import { coins, skillStops } from '../content'
 import { coinU, collected, driving, focus, jackpot, journey, reducedMotion } from '../state/journey'
 import { openProject } from '../state/useJourneyScroll'
 import {
@@ -13,8 +13,8 @@ import {
 } from './buildings'
 import { Kit, seeded } from './kit'
 import { halo, lit, pool, solid } from './materials'
-import { boardArt, canvasTexture, FONT } from './paint'
-import { at, beside, groundAt, heading, LAKE, LANE, roadAtZ, ROAD_HALF, ROAD_LENGTH, uAtZ } from './route'
+import { boardArt, canvasTexture, FONT, skillArt } from './paint'
+import { at, beside, groundAt, heading, LAKE, LANE, roadAtZ, ROAD_HALF, ROAD_LENGTH, stops, uAtZ } from './route'
 
 function Mesh3({ baked }: { baked: Baked }) {
   return (
@@ -352,6 +352,34 @@ function Coins() {
   )
 }
 
+/** Overhead signs through the skills stretch: one per group, with its main skills. */
+function SkillSigns() {
+  const signs = useMemo(() => skillStops.map((s) => {
+    const p = beside(stops[s.id] - 17, 0)
+    const map = skillArt(s.group, s.sign)
+    return { p, material: new MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map }) }
+  }), [])
+  const frame = useMemo(() => {
+    const k = new Kit()
+    for (const x of [-5.7, 5.7]) k.cyl(0.2, 0.26, 11.2, '#59637a', x, -0.6, -0.4, 10)
+    for (const y of [6.7, 9.9]) k.box(11.6, 0.22, 0.22, '#59637a', 0, y, -0.4)
+    k.box(10.9, 4.5, 0.24, '#2a3140', 0, 6.05, -0.14)
+    return k.build()
+  }, [])
+  const face = useMemo(() => new PlaneGeometry(10.6, 4.2), [])
+  useFrame(() => signs.forEach((s) => (s.material.emissiveIntensity = 0.12 + journey.night * 0.6)))
+  return (
+    <>
+      {signs.map(({ p, material }, i) => (
+        <group key={i} position={[p.x, p.y, p.z]} rotation-y={p.yaw}>
+          <mesh geometry={frame} material={solid} castShadow />
+          <mesh geometry={face} material={material} position={[0, 8.3, 0]} />
+        </group>
+      ))}
+    </>
+  )
+}
+
 /** The destination: a neural network above the fort, with signals running through its layers. */
 function Network() {
   const group = useRef<Group>(null!)
@@ -503,6 +531,7 @@ export function Landmarks() {
       <Metro />
       <Boards />
       <Coins />
+      <SkillSigns />
       <OfficeSign />
       <Milestones />
       <Network />

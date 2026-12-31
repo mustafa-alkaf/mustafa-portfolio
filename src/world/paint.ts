@@ -164,3 +164,36 @@ export function boardArt(p: Project) {
     g.restore()
   })
 }
+
+const signs: Record<string, [bg: string, plate: string, pop: string]> = {
+  Frontend: ['#1b4fa3', '#ffffff', '#ffd23f'],
+  Backend: ['#a3312a', '#fff8ea', '#ffd23f'],
+  'AI and data': ['#171b2e', '#4be3a4', '#4be3a4'],
+}
+/** A road sign: the group's name over six plates, one skill each. */
+export function skillArt(group: string, names: string[]) {
+  const [bg, plate, pop] = signs[group]
+  return canvasTexture(1484, 588, (g) => {
+    g.fillStyle = bg
+    g.fillRect(0, 0, 1484, 588)
+    g.fillStyle = pop
+    g.font = `900 132px ${FONT}`
+    g.textBaseline = 'alphabetic'
+    g.fillText(group, 46, 146)
+    names.forEach((n, i) => {
+      const x = 42 + (i % 3) * 474
+      const y = 206 + Math.floor(i / 3) * 178
+      g.fillStyle = plate
+      g.beginPath()
+      g.roundRect(x, y, 452, 156, 20)
+      g.fill()
+      g.fillStyle = '#171d2f'
+      let size = 86
+      do g.font = `900 ${(size -= 2)}px ${FONT}`
+      while (g.measureText(n).width > 408)
+      g.textAlign = 'center'
+      g.fillText(n, x + 226, y + 78 + size * 0.34)
+      g.textAlign = 'left'
+    })
+  })
+}

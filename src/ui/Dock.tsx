@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
-import { chapter, chatOpen, collected, driving, jackpot, journey, pedals, playing, quickView, raining, useStore } from '../state/journey'
+import { chapter, chatOpen, collected, driving, jackpot, journey, narrating, pedals, playing, quickView, raining, useStore } from '../state/journey'
+import { canSpeak, setNarrating } from '../state/narration'
 import { honk, setSound } from '../state/sound'
 import { route } from './Hud'
 
@@ -8,6 +9,7 @@ const icon = (d: string) => (
 )
 const icons = {
   drive: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM3.4 10.5l6.7 1M20.6 10.5l-6.7 1M12 14v7',
+  voice: 'M4 15v-3a8 8 0 0 1 16 0v3M4 14h3.5v6H6a2 2 0 0 1-2-2ZM20 14h-3.5v6H18a2 2 0 0 0 2-2Z',
   sound: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5ZM15.5 9a4 4 0 0 1 0 6M18 6.3a8 8 0 0 1 0 11.4',
   rain: 'M7 14.5a4 4 0 0 1-.3-8 5.5 5.5 0 0 1 10.5 1.3 3.4 3.4 0 0 1-.2 6.7M8.5 17.5 7.5 20.5M12.5 16.5l-1.3 4M16.5 17.5l-1 3',
   ask: 'M4 5.5h16v11h-8.5L7 20.5v-4H4ZM8 9.5h8M8 12.5h5',
@@ -124,6 +126,7 @@ export function Dock() {
   const free = useStore(driving)
   const rain = useStore(raining)
   const chat = useStore(chatOpen)
+  const voice = useStore(narrating)
   const [sound, toggleSound] = useState(false)
   return (
     <>
@@ -133,10 +136,11 @@ export function Dock() {
       ) : (
         <div className="dock" role="toolbar" aria-label="Ride controls">
           <Tile name="drive" label="Drive" onClick={() => { playing.set(false); chatOpen.set(false); driving.set(true) }} />
+          {canSpeak && <Tile name="voice" label="Narrate" on={voice} onClick={() => setNarrating(!voice)} />}
           <Tile name="sound" label="Sound" on={sound} onClick={() => { setSound(!sound); toggleSound(!sound) }} />
           <Tile name="rain" label="Rain" on={rain} onClick={() => raining.set(!rain)} />
-          <Tile name="ask" label="Ask driver" on={chat} onClick={() => chatOpen.set(!chat)} />
-          <Tile name="quick" label="Quick view" onClick={() => { playing.set(false); quickView.set(true) }} />
+          <Tile name="ask" label={<>Ask<span className="wide"> driver</span></>} on={chat} onClick={() => chatOpen.set(!chat)} />
+          <Tile name="quick" label={<>Quick<span className="wide"> view</span></>} onClick={() => { playing.set(false); quickView.set(true) }} />
         </div>
       )}
     </>

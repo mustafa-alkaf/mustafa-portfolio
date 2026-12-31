@@ -6,6 +6,7 @@ import { CloseUp } from './ui/CloseUp'
 import { Dock } from './ui/Dock'
 import { Driver } from './ui/Driver'
 import { Hud } from './ui/Hud'
+import { Narrator } from './ui/Narrator'
 import { QuickView } from './ui/QuickView'
 
 // Billboards and coins paint text to canvas, so the font has to be there first.
@@ -51,6 +52,7 @@ export function App() {
       </div>
       <Hud />
       <Chapters />
+      <Narrator />
       <Dock />
       <Driver />
       <CloseUp />
