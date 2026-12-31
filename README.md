@@ -2,6 +2,8 @@
 
 A portfolio you drive through. Scrolling takes a yellow auto-rickshaw across a miniature Hyderabad: under the Charminar, over the cable bridge, through HITEC City, past a billboard for every project, and up to the fort where the road leads to AI. The light and dark themes are day and night in the same world.
 
+**[Take the drive](https://mustafa-alkaf.github.io/mustafa-portfolio/)**
+
 ![The opening scene](public/og.jpg)
 
 ## Things to try
@@ -29,7 +31,7 @@ npm run dev
 | `npm run driver` | Runs the optional AI server for "Ask driver" |
 | `npm run resume` | Rebuilds `public/resume.pdf` from the site content (needs Google Chrome) |
 
-The build is a static site with relative paths, so `dist/` works on any static host, including GitHub Pages.
+Every push to `main` builds the site and publishes it to GitHub Pages ([deploy.yml](.github/workflows/deploy.yml)). The build uses relative paths, so `dist/` works on any other static host too; if the address changes, update `og:url` and `og:image` in `index.html`.
 
 ## Change it
 
