@@ -15,7 +15,7 @@ export const route = [
   ['contact', 'Contact'],
 ] as const
 
-function MiniAuto() {
+export function MiniAuto() {
   return (
     <svg viewBox="0 0 44 32" width="34" height="25" aria-hidden="true">
       <path d="M4 15V9q0-6 7-6h16q4 0 6 4l4 9z" fill="#1d2029" />
@@ -28,7 +28,7 @@ function MiniAuto() {
   )
 }
 
-function ThemeSwitch() {
+export function ThemeSwitch() {
   const t = useStore(theme)
   const dark = t === 'dark'
   return (

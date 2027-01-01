@@ -138,7 +138,7 @@ export function answer(question: string, topic?: string): Reply {
   if (has(q, 'who are you', 'your name', 'are you real', 'are you a', 'who is driving')) return { text: "I'm the driver of this auto. I know everything painted on this road, and nothing else.", next: starters }
   if (has(q, 'who', 'about', 'mustafa', 'introduce')) return { text: 'Mustafa is a full-stack developer in Hyderabad who builds healthcare software by day and is studying for an M.Tech in Computer Science. AI is where they are heading next.', actions: [go('about', 'Drive to About'), resume], next: ['How much experience?', 'Show me the AI projects'] }
   if (has(q, 'thank', 'great', 'cool', 'nice', 'awesome', 'bye')) return { text: 'Any time. The meter is off, so stay as long as you like.', next: starters.slice(1) }
-  if (has(q, 'hi ', 'hello', 'hey', 'salaam', 'salam', 'namaste', 'help')) return { text: 'Salaam! Ask about work, projects, skills or studies. I can also change the weather.', next: [...starters.slice(0, 2), 'Make it rain'] }
+  if (has(q, 'hi ', 'hello', 'hey', 'salaam', 'salam', 'namaste', 'help')) return { text: 'Hello! Ask about work, projects, skills or studies. I can also change the weather.', next: [...starters.slice(0, 2), 'Make it rain'] }
   return { text: "That one isn't on my route. I know Mustafa's work, projects, skills and studies; for anything else, ask them directly.", actions: [email], next: starters }
 }
 
@@ -153,7 +153,7 @@ export function greeting(stop: string): Reply {
   if (stop === 'education' || stop === 'certifications') return { text: "That's the campus. Want to know what Mustafa is studying?", next: ['What is Mustafa studying?', "Tell me about the master's project", 'Any certificates?'] }
   if (stop === 'ai' || stop === 'ai-net') return { text: 'Nearly at the fort. This is where the road turns to AI.', next: ['Show me the AI projects', 'What is CareSentinel?', 'What was hard about CareSentinel?'] }
   if (stop === 'contact') return { text: 'End of the road. Shall I put you in touch?', next: ['How do I get in touch?', 'Can I see the resume?', 'Why should I hire Mustafa?'] }
-  return { text: "Salaam! Where to? Ask me about Mustafa's work and I'll take you there.", next: starters }
+  return { text: "Hello! Where to? Ask me about Mustafa's work and I'll take you there.", next: starters }
 }
 
 export interface Turn { role: 'user' | 'assistant'; text: string }

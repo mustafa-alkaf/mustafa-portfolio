@@ -17,7 +17,7 @@ A portfolio you drive through. Scrolling takes a yellow auto-rickshaw across a m
 - **Rain** and **Sound** switch on the monsoon and the engine. These sounds are synthesised in the browser.
 - **AI**, near the end, has a small neural network that trains in the browser. Tap it to add dots it doesn't expect.
 - **Ask driver** answers questions, takes you to the right place and follows orders: try "make it rain" or "make it night".
-- **Quick view** shows everything on one plain page.
+- **Quick view** is the whole portfolio as a one-page website, illustrated with pictures taken in the 3D city.
 
 ## Run it
 
@@ -59,6 +59,7 @@ The voice is [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), w
 npm install --no-save kokoro-js
 npm run narrate                # records the lines that changed
 npm run narrate -- am_fenrir   # records everything again in another voice
+npm run scenes                 # retakes the city pictures used in Quick view
 ```
 
 To use your own voice instead, replace the files in `public/voice/`; each is named after its stop. A line whose text has changed since it was recorded stays silent, so for your own recordings copy the new text into `src/voice.json` too.

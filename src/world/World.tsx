@@ -1,6 +1,7 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useRef } from 'react'
 import { NeutralToneMapping, PCFShadowMap } from 'three'
+import { quickView, useStore } from '../state/journey'
 import { Atmosphere } from './Atmosphere'
 import { Auto } from './Auto'
 import { CameraRig } from './CameraRig'
@@ -34,9 +35,11 @@ function Governor({ max }: { max: number }) {
 }
 
 export default function World() {
+  const reading = useStore(quickView)
   const max = Math.min(window.devicePixelRatio, small ? 1.5 : 1.75)
   return (
     <Canvas
+      frameloop={reading ? 'never' : 'always'} // nobody can see the city behind the one-page view
       dpr={max}
       shadows={{ type: PCFShadowMap }}
       gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: NeutralToneMapping, toneMappingExposure: 1.02 }}
