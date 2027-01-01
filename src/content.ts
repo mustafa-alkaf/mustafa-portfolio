@@ -346,9 +346,9 @@ export const coins = ['React', 'TypeScript', 'Next.js', 'Tailwind CSS', 'C#', 'A
 
 export const skills = [
   ['Frontend', ['React.js', 'Next.js', 'TypeScript', 'JavaScript', 'HTML5', 'CSS3', 'Tailwind CSS', 'PrimeReact', 'Responsive Web Design', 'Vite']],
-  ['Backend', ['C#', '.NET', 'ASP.NET Core Web API', 'RESTful APIs', 'Microsoft SQL Server', 'SQL', 'Node.js', 'Express.js']],
+  ['Backend', ['C#', '.NET', 'ASP.NET Core Web API', 'RESTful APIs', 'Microsoft SQL Server', 'SQL', 'FastAPI', 'PostgreSQL', 'Node.js', 'Express.js']],
   ['AI and data', ['Python', 'Machine Learning', 'scikit-learn', 'OpenCV', 'Computer Vision', 'YOLOv3', 'Flask', 'Pandas', 'NumPy']],
-  ['Tools and process', ['Git', 'GitHub', 'Azure DevOps', 'Agile', 'Code Review', 'Figma']],
+  ['Tools and process', ['Git', 'GitHub', 'Azure DevOps', 'Docker', 'Agile', 'Code Review', 'Figma']],
   ['Domain', ['Electronic Health Records (EHR)', 'Healthcare IT']],
   ['Soft skills', ['Mentoring', 'Knowledge transfer', 'Technical interviewing', 'Event organising']],
 ] as [string, string[]][]
@@ -356,7 +356,7 @@ export const skills = [
 /** The skills worth stopping for. `core` names come from the list above; `sign` is painted over the road. */
 export const skillStops = [
   { id: 'skills-frontend', group: 'Frontend', core: ['React.js', 'Next.js', 'TypeScript', 'Tailwind CSS'], sign: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'JavaScript', 'PrimeReact'] },
-  { id: 'skills-backend', group: 'Backend', core: ['C#', 'ASP.NET Core Web API', 'Microsoft SQL Server'], sign: ['C#', 'ASP.NET Core', 'SQL Server', 'REST APIs', 'Node.js', 'Express.js'] },
+  { id: 'skills-backend', group: 'Backend', core: ['C#', 'ASP.NET Core Web API', 'Microsoft SQL Server', 'FastAPI', 'PostgreSQL'], sign: ['C#', 'ASP.NET Core', 'SQL Server', 'REST APIs', 'Node.js', 'Express.js'] },
   { id: 'skills-ai', group: 'AI and data', core: ['Python', 'OpenCV', 'YOLOv3', 'scikit-learn', 'Flask'], sign: ['Python', 'OpenCV', 'YOLOv3', 'scikit-learn', 'Pandas', 'NumPy'] },
 ]
 
