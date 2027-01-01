@@ -356,7 +356,7 @@ export const skills = [
 /** The skills worth stopping for. `core` names come from the list above; `sign` is painted over the road. */
 export const skillStops = [
   { id: 'skills-frontend', group: 'Frontend', core: ['React.js', 'Next.js', 'TypeScript', 'Tailwind CSS'], sign: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'JavaScript', 'PrimeReact'] },
-  { id: 'skills-backend', group: 'Backend', core: ['C#', 'ASP.NET Core Web API', 'Microsoft SQL Server', 'FastAPI', 'PostgreSQL'], sign: ['C#', 'ASP.NET Core', 'SQL Server', 'REST APIs', 'Node.js', 'Express.js'] },
+  { id: 'skills-backend', group: 'Backend', core: ['C#', 'ASP.NET Core Web API', 'Microsoft SQL Server', 'FastAPI', 'PostgreSQL'], sign: ['C#', 'ASP.NET Core', 'SQL Server', 'REST APIs', 'FastAPI', 'PostgreSQL'] },
   { id: 'skills-ai', group: 'AI and data', core: ['Python', 'OpenCV', 'YOLOv3', 'scikit-learn', 'Flask'], sign: ['Python', 'OpenCV', 'YOLOv3', 'scikit-learn', 'Pandas', 'NumPy'] },
 ]
 
