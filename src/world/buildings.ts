@@ -1,5 +1,5 @@
 import { BoxGeometry, BufferGeometry, CylinderGeometry, Path, PlaneGeometry, Shape, Vector3 } from 'three'
-import { projects } from '../content'
+import { certifications, projects } from '../content'
 import { archPath, archPoints, block, gateway, Kit, seeded } from './kit'
 import { beside, boardSide, groundAt, LAKE, roadAtZ, ROAD_HALF, stops } from './route'
 
@@ -413,14 +413,16 @@ export function billboards(): Baked {
 
 const GRANITE = '#e2b09c'
 const GRANITE_LIGHT = '#f0cdbb'
+const placed = (z: number, side: number, turn: number, sink: number) => {
+  const p = beside(z, side)
+  return { x: p.x, y: groundAt(p.x, p.z) - sink, z: p.z, yaw: p.yaw + turn }
+}
+export const CAMPUS = placed(-928, -32, Math.PI / 2 - 0.35, 0.4)
 /** Modelled on the pink granite Arts College at Osmania University. */
 export function campus(): Baked {
   const k = new Kit()
   const warm = new Kit(true)
-  const p = beside(-934, -30)
-  const y = groundAt(p.x, p.z) - 0.4
-  const yaw = p.yaw + Math.PI / 2 - 0.35
-  for (const kit of [k, warm]) kit.origin(p.x, y, p.z, yaw)
+  for (const kit of [k, warm]) kit.origin(CAMPUS.x, CAMPUS.y, CAMPUS.z, CAMPUS.yaw)
   k.box(62, 0.8, 24, '#e9dcc6', 0, -0.2, 2)
   k.slab(gateway(block(16, 19), 9, 14.5), 5, GRANITE_LIGHT, 0, 0.6, 3, 0, 14)
   k.box(17.4, 0.7, 6.4, GRANITE, 0, 19.6, 3)
@@ -442,6 +444,44 @@ export function campus(): Baked {
   }
   for (let i = 0; i < 6; i++) k.box(18 - i * 0.4, 0.22, 1, '#f3e6d2', 0, 0.4 - i * 0.16, 6 + i * 0.8)
   return { solid: k.build(), warm: warm.build() }
+}
+
+/** The wall where the certificates hang, on the left just past the college. */
+export const GALLERY = placed(stops.certifications - 21, -18.5, 0.5, 0.3)
+export const FRAME = { w: 6.2, h: 3.7 }
+/** Centre of each frame on the wall: two rows of three. */
+export const frames = certifications.map((_, i) => ({ x: ((i % 3) - 1) * 6.9, y: i < 3 ? 8 : 3.6 }))
+export function gallery(): Baked {
+  const k = new Kit().origin(GALLERY.x, GALLERY.y, GALLERY.z, GALLERY.yaw)
+  const lamp = new Kit().origin(GALLERY.x, GALLERY.y, GALLERY.z, GALLERY.yaw)
+  const warm = new Kit(true).origin(GALLERY.x, GALLERY.y, GALLERY.z, GALLERY.yaw)
+  k.box(27, 1, 6.5, '#e9dcc6', 0, -0.6, 0.6).box(25.6, 0.4, 5, '#f3e6d2', 0, 0.4, 0.4)
+  k.box(21.6, 10.2, 1, GRANITE, 0, 0.6, 0).box(22.4, 0.5, 1.7, GRANITE_LIGHT, 0, 10.6, 0)
+  for (const f of frames) {
+    k.box(FRAME.w + 0.5, FRAME.h + 0.5, 0.3, '#7a4a2b', f.x, f.y - FRAME.h / 2 - 0.25, 0.6)
+    k.box(FRAME.w, FRAME.h, 0.1, '#f0cdbb', f.x, f.y - FRAME.h / 2, 0.74)
+  }
+  // The name plate, and a pillar with a small dome at each end.
+  k.box(11.6, 2.5, 0.9, '#1f3f7d', 0, 11.1, 0).box(12.2, 0.3, 1.3, GRANITE_LIGHT, 0, 13.6, 0)
+  for (const s of [-1, 1]) {
+    k.box(2, 11.6, 2, GRANITE_LIGHT, s * 11.6, 0.6, 0.1).box(2.6, 0.45, 2.6, GRANITE, s * 11.6, 12.2, 0.1)
+    k.cyl(0.95, 0.95, 0.5, GRANITE_LIGHT, s * 11.6, 12.6, 0.1, 12).ball(1.1, '#1f9a8a', s * 11.6, 13.5, 0.1, [1, 1.05, 1], 14).cone(0.16, 1.1, '#e0a92e', s * 11.6, 14.5, 0.1, 6)
+    warm.slab(archPath(new Shape(), 0.9, 4.4), 0.2, '#fff', s * 11.6, 4, 1.12, 0, 8)
+    // Books, stacked as high as a person.
+    const spines = ['#c8382c', '#f4b41a', '#0e6f6b', '#3557b7']
+    spines.forEach((c, i) => {
+      const [w, turn] = [3 - i * 0.28, (i % 2 ? 0.16 : -0.1) * s]
+      k.box(w, 0.5, 2.1, c, s * 11.4, 0.8 + i * 0.56, 3.2, turn).box(w - 0.12, 0.34, 2.14, '#fff6e0', s * 11.4 + 0.1, 0.88 + i * 0.56, 3.22, turn)
+    })
+  }
+  // A graduate's cap on top of the plate.
+  k.cyl(1.5, 1.7, 1.3, '#1c2233', 0, 13.8, 0, 20).add(new BoxGeometry(4.6, 0.26, 4.6), '#262e45', 0, 15.3, 0, [0.16, Math.PI / 4, 0]).cyl(0.22, 0.22, 0.2, '#ffc51f', 0, 15.4, 0, 10)
+  k.rod(new Vector3(0, 15.5, 0), new Vector3(2.5, 15.1, 1.1), 0.07, '#ffc51f').rod(new Vector3(2.5, 15.1, 1.1), new Vector3(2.55, 13.7, 1.15), 0.07, '#ffc51f').cone(0.26, 0.9, '#ffc51f', 2.55, 13, 1.15, 8)
+  for (const x of [-6.9, 0, 6.9]) {
+    k.box(0.08, 0.08, 1.3, '#59637a', x, 10.45, 1.2)
+    lamp.box(0.9, 0.16, 0.3, '#fff', x, 10.3, 1.8)
+  }
+  return { solid: k.build(), warm: warm.build(), lamp: lamp.build() }
 }
 
 /** Golconda-style ramparts on the last hill. */
@@ -491,7 +531,7 @@ export function streetLamps() {
   const bulbs: Vector3[] = []
   let side = 1
   for (let z = 56; z > -1130; z -= 21) {
-    if (z > -32 || milestones.some((m) => Math.abs(m.z - z) < 7)) continue
+    if (z > -32 || (z < -938 && z > -978) || milestones.some((m) => Math.abs(m.z - z) < 7)) continue
     // Through the projects, stand across the road from the next billboard.
     const next = z < -548 && boards.find((b) => b.z < z + 2)
     side = next ? -next.side : z < -548 && z > -945 ? -1 : -side
@@ -518,7 +558,7 @@ export function bunting(): Baked {
   tri.lineTo(0.34, 0)
   tri.lineTo(0, -0.85)
   let n = 0
-  for (let z = -966; z > -1034; z -= 8.5) {
+  for (let z = -983; z > -1034; z -= 8.5) {
     const p = beside(z, 0)
     const y = roadAtZ(z).y
     k.origin(p.x, y, p.z, p.yaw)
