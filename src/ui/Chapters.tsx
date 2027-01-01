@@ -39,16 +39,14 @@ export const Stack = ({ items }: { items: string[] }) => (
 const chips = (group: string) => skills.find(([g]) => g === group)![1]
 
 /** Each core skill next to the projects it was used in. */
-export function Proof({ core, onOpen }: { core: string[]; onOpen?: (id: string) => void }) {
+function Proof({ core, onOpen }: { core: string[]; onOpen: (id: string) => void }) {
   return (
     <dl className="proof">
       {core.map((name) => (
         <div key={name}>
           <dt>{shortSkill(name)}</dt>
           <dd>
-            {usedIn(name).map((p) =>
-              onOpen ? <button key={p.id} type="button" onClick={() => onOpen(p.id)}>{p.board}</button> : <span key={p.id}>{p.board}</span>,
-            )}
+            {usedIn(name).map((p) => <button key={p.id} type="button" onClick={() => onOpen(p.id)}>{p.board}</button>)}
           </dd>
         </div>
       ))}
@@ -68,7 +66,7 @@ function Arrived() {
   return useStore(jackpot) ? <p className="arrived"><span className="coin" aria-hidden="true" />You arrived with all eight skills. The fireworks are for you.</p> : null
 }
 
-function CopyEmail() {
+export function CopyEmail() {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
   return (
     <button

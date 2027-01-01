@@ -288,7 +288,7 @@ export const studies: Record<string, Study> = {
  * when "Narrate" is on. Keep each to a single breath, and run `npm run narrate` after a change.
  */
 export const say: Record<string, string> = {
-  home: "Salaam, I'm Mustafa. Hop in, and I'll show you what I build.",
+  home: "Hello, I'm Mustafa. Hop in, and I'll show you what I build.",
   about: "I'm a full-stack developer at Meridian, building healthcare software from the UI to the API.",
   facts: 'A little over a year in: more than a hundred pages and components, and three production sites built solo.',
   bridge: "Over the bridge, and on to work. I joined Meridian as an intern in November 2025.",
