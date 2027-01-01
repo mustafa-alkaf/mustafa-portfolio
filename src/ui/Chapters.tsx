@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import {
-  about, activities, aiStory, certifications, contactLine, education, hero, jobs, now, offPanel, person, posts, projects, say, shortSkill, skills, skillStops, timeline, usedIn,
+  about, activities, aiStory, certifications, contactLine, education, hero, jobs, now, person, posts, projects, say, shortSkill, skills, skillStops, timeline, usedIn,
 } from '../content'
 import { jackpot, quickView, useStore } from '../state/journey'
 import { goTo, openProject } from '../state/useJourneyScroll'
@@ -180,7 +180,7 @@ export function Chapters() {
           {['Tools and process', 'Domain', 'Soft skills'].map((g) => (
             <div key={g} className="chips">
               <h3>{g}</h3>
-              <Stack items={chips(g).filter((s) => !offPanel.includes(s))} />
+              <Stack items={chips(g)} />
             </div>
           ))}
         </Panel>

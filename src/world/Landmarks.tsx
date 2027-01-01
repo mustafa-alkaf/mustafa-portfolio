@@ -1,19 +1,19 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import {
-  CircleGeometry, Color, ConeGeometry, DoubleSide, Group, IcosahedronGeometry, InstancedMesh, Matrix4,
+  type CanvasTexture, CircleGeometry, Color, ConeGeometry, DoubleSide, Group, IcosahedronGeometry, InstancedMesh, Matrix4,
   Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PlaneGeometry, Quaternion, Raycaster, Vector2, Vector3,
 } from 'three'
-import { coins, skillStops } from '../content'
+import { certifications, coins, skillStops } from '../content'
 import { coinU, collected, driving, focus, jackpot, journey, reducedMotion } from '../state/journey'
 import { openProject } from '../state/useJourneyScroll'
 import {
-  boardPlane, boards, bunting, CLOCK, milestones, oldLandmarks, PALACE, cableBridge, campus, charminar, fort, oldCity, streetLamps, techCity, billboards,
+  boardPlane, boards, bunting, CAMPUS, CLOCK, FRAME, frames, GALLERY, gallery, milestones, oldLandmarks, PALACE, cableBridge, campus, charminar, fort, oldCity, streetLamps, techCity, billboards,
   type Baked,
 } from './buildings'
 import { Kit, seeded } from './kit'
 import { halo, lit, pool, solid } from './materials'
-import { boardArt, canvasTexture, FONT, skillArt } from './paint'
+import { bannerArt, boardArt, canvasTexture, certificateArt, FONT, skillArt } from './paint'
 import { at, beside, groundAt, heading, LAKE, LANE, roadAtZ, ROAD_HALF, ROAD_LENGTH, stops, uAtZ } from './route'
 
 function Mesh3({ baked }: { baked: Baked }) {
@@ -74,16 +74,16 @@ function Greenery() {
       const d = 6.2 + rnd() ** 1.7 * 100
       const inOldCity = z > -152
       const inTech = z < -378 && z > -550
-      const inCampus = z < -896 && z > -968 && side < 0
+      const inCampus = z < -884 && z > -986 && side < 0
       const inFort = z < -1056 && z > -1150
       if (z < LAKE.from + 6 && z > LAKE.to - 6) continue
-      if ((inOldCity && d < 28) || (inTech && d < 62 && !(d < 9 && d > 6.4)) || (inCampus && d < 66 && !(d < 11)) || (inFort && d < 22)) continue
+      if ((inOldCity && d < 28) || (inTech && d < 62 && !(d < 9 && d > 6.4)) || (inCampus && d < 68) || (inFort && d < 22)) continue
       if (z > -36 && d < 30) continue
       if (side > 0 && Math.abs(z - CLOCK.z) < 9 && d < 26) continue
       if (side < 0 && Math.abs(z - PALACE.z) < 40 && d < 86) continue // a clear view of the palace
       if (z > -90 && side < 0) continue // open sky behind the headline
       if (side > 0 && z < -775 && z > -880 && d < 24) continue // camera side of the coin run
-      if (side > 0 && z < -870 && z > -975 && d < 27) continue // camera side of the campus
+      if (side > 0 && z < -870 && z > -965 && d < 34) continue // camera side of the campus
       if (z < -560 && z > -790 && d < 19) continue // keep billboards clear
       const s = beside(z, side * d)
       const y = groundAt(s.x, s.z)
@@ -382,6 +382,44 @@ function SkillSigns() {
   )
 }
 
+/** The degrees, hung on the college, and the certificates, which unroll on their wall as the auto draws near. */
+function Studies() {
+  const art = useMemo(() => {
+    const lit = (map: CanvasTexture) => new MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map })
+    return {
+      degrees: [bannerArt('B.E. 2021 – 2025', '#0e6f6b', '#ffffff'), bannerArt('M.Tech 2026 – 2028', '#ffc51f', '#1a1f2e')].map(lit),
+      title: lit(bannerArt('Certifications', '#1f3f7d', '#ffffff')),
+      papers: certifications.map(([, by, name], i) => lit(certificateArt(name, by.split(', 20')[0], i))),
+    }
+  }, [])
+  const banner = useMemo(() => new PlaneGeometry(15.8, 3.5), [])
+  const plate = useMemo(() => new PlaneGeometry(11.2, 2.48), [])
+  // Hung from the top edge, so they unroll downwards.
+  const paper = useMemo(() => new PlaneGeometry(FRAME.w, FRAME.h).translate(0, -FRAME.h / 2, 0), [])
+  const papers = useRef<(Mesh | null)[]>([])
+  const near = useMemo(() => uAtZ(stops.certifications + 38) * ROAD_LENGTH, [])
+  useFrame(() => {
+    const glow = 0.1 + journey.night * 0.45
+    for (const m of [...art.degrees, art.title, ...art.papers]) m.emissiveIntensity = glow
+    const past = journey.u * ROAD_LENGTH - near
+    papers.current.forEach((m, i) => {
+      const t = Math.min(Math.max((past - i * 3) / 9, 0), 1)
+      m!.scale.y = Math.max(0.02, 1 - (1 - t) ** 3)
+    })
+  })
+  return (
+    <>
+      <group position={[CAMPUS.x, CAMPUS.y, CAMPUS.z]} rotation-y={CAMPUS.yaw}>
+        {art.degrees.map((m, i) => <mesh key={i} geometry={banner} material={m} position={[i ? 16.4 : -16.4, 9.9, 5.1]} />)}
+      </group>
+      <group position={[GALLERY.x, GALLERY.y, GALLERY.z]} rotation-y={GALLERY.yaw}>
+        <mesh geometry={plate} material={art.title} position={[0, 12.35, 0.47]} />
+        {frames.map((f, i) => <mesh key={i} ref={(m) => void (papers.current[i] = m)} geometry={paper} material={art.papers[i]} position={[f.x, f.y + FRAME.h / 2, 0.82]} />)}
+      </group>
+    </>
+  )
+}
+
 /** The destination: a neural network above the fort, with signals running through its layers. */
 function Network() {
   const group = useRef<Group>(null!)
@@ -495,7 +533,7 @@ function Milestones() {
 }
 
 export function Landmarks() {
-  const sites = useMemo(() => [charminar(), oldCity(), oldLandmarks(), cableBridge(), techCity(), billboards(), campus(), fort(), bunting()], [])
+  const sites = useMemo(() => [charminar(), oldCity(), oldLandmarks(), cableBridge(), techCity(), billboards(), campus(), gallery(), fort(), bunting()], [])
   return (
     <>
       {sites.map((b, i) => (
@@ -509,6 +547,7 @@ export function Landmarks() {
       <Boards />
       <Coins />
       <SkillSigns />
+      <Studies />
       <Milestones />
       <Network />
     </>

@@ -117,7 +117,7 @@ export function answer(question: string, topic?: string): Reply {
       topic: used[0]?.id,
     }
   }
-  const other = ['java', 'angular', 'vue', 'php', 'ruby', 'golang', 'go lang', 'rust', 'kotlin', 'swift', 'flutter', 'django', 'spring', 'aws', 'kubernetes', 'mongodb', 'mysql', 'postgres', 'graphql', 'tensorflow', 'pytorch', 'redux'].find((t) => q.includes(` ${t} `))
+  const other = ['java', 'angular', 'vue', 'php', 'ruby', 'golang', 'go lang', 'rust', 'kotlin', 'swift', 'flutter', 'django', 'spring', 'aws', 'kubernetes', 'mongodb', 'mysql', 'postgres', 'graphql', 'tensorflow', 'pytorch', 'redux', 'docker'].find((t) => q.includes(` ${t} `))
   const where = other && projects.find((p) => p.stack.some((s) => clean(s).includes(` ${other}`)))
   if (where) return { text: `Yes, Mustafa uses ${where.stack.find((s) => clean(s).includes(` ${other}`))} in ${where.board}.`, actions: [{ kind: 'go', id: where.id, label: `See ${where.board}`, project: true }], topic: where.id }
   if (other) return { text: `I don't see ${other} on Mustafa's skill list, and I won't pretend. Here's what is there.`, tags: skillStops.flatMap((s) => s.sign.slice(0, 3)), actions: [go('skills', 'Drive to skills')] }
@@ -149,7 +149,7 @@ export function greeting(stop: string): Reply {
   const p = projects.find((x) => x.id === stop)
   if (p) return { text: `${p.id === 'portfolio' ? "You're riding through this one" : `We're just passing ${called(p)}`}. Want to hear about it?`, next: [about(p), ...(studies[p.id].hard ? [hardness(p)] : []), 'Show me the best project'] }
   if (['bridge', 'job-intern', 'job-fulltime', 'timeline'].includes(stop)) return { text: "This stretch is about work. Ask me how it started, or what Mustafa does now.", next: ['What did Mustafa do as an intern?', 'What does Mustafa do now?', 'Why should I hire Mustafa?'] }
-  if (stop.startsWith('skills')) return { text: 'Skills on every sign here. Name one, and I can tell you where it was used.', next: ['Where was Python used?', 'Do they know C#?', 'What about Docker?'] }
+  if (stop.startsWith('skills')) return { text: 'Skills on every sign here. Name one, and I can tell you where it was used.', next: ['Where was Python used?', 'Do they know C#?', 'What about FastAPI?'] }
   if (stop === 'education' || stop === 'certifications') return { text: "That's the campus. Want to know what Mustafa is studying?", next: ['What is Mustafa studying?', "Tell me about the master's project", 'Any certificates?'] }
   if (stop === 'ai' || stop === 'ai-net') return { text: 'Nearly at the fort. This is where the road turns to AI.', next: ['Show me the AI projects', 'What is CareSentinel?', 'What was hard about CareSentinel?'] }
   if (stop === 'contact') return { text: 'End of the road. Shall I put you in touch?', next: ['How do I get in touch?', 'Can I see the resume?', 'Why should I hire Mustafa?'] }

@@ -33,9 +33,9 @@ const shots: Shot[] = [
   shot(stops['skills-frontend'], 0.08, 13, 4.4, 18, 4.6, 54, -0.2),
   shot(stops['skills-ai'], 0.08, 13, 4.4, 18, 4.6, 54, -0.2),
   shot(stops['skills-tools'], 0.1, 13, 4.4, 16, 4, 53, -0.2),
-  shot(stops.education, 0.35, 17, 4.6, 26, 7, 54, -0.2),
-  shot(-934, 0.6, 18, 5, 14, 6, 54, -0.2),
-  shot(stops.certifications, -0.1, 14, 5, 16, 5, 52, -0.2),
+  // Both turn to face what stands on the left: the college, then the wall of certificates.
+  shot(stops.education, 1.28, 32, 7, 10, 7.5, 52, -0.2),
+  shot(stops.certifications, 0.74, 17, 5, 9, 6.6, 50, -0.2),
   shot(stops.activities, -0.12, 12.5, 4, 14, 4, 54, 0.2),
   shot(stops.now, 0.15, 14, 5, 20, 9, 54, -0.2),
   shot(stops.ai, 0.06, 19, 5, 34, 9, 56, 0.19),

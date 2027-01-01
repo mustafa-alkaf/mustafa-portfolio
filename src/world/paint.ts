@@ -245,3 +245,55 @@ export function skillArt(group: string, names: string[]) {
     })
   })
 }
+
+/** One bold line on cloth: the degrees on the college and the title of the certificate wall. */
+export function bannerArt(text: string, bg: string, ink: string) {
+  return canvasTexture(1024, 227, (g) => {
+    g.fillStyle = bg
+    g.fillRect(0, 0, 1024, 227)
+    g.fillStyle = ink
+    g.textAlign = 'center'
+    let size = 170
+    do g.font = `900 ${(size -= 2)}px ${FONT}`
+    while (g.measureText(text).width > 920)
+    g.fillText(text, 512, 113 + size * 0.35)
+  })
+}
+
+const ribbons = ['#c8382c', '#0e6f6b', '#3557b7', '#3557b7', '#0e6f6b', '#c8382c']
+/** A framed page in the site's own style. It names the course and issuer, and copies nobody's certificate. */
+export function certificateArt(name: string, by: string, i: number) {
+  return canvasTexture(744, 444, (g) => {
+    const ribbon = ribbons[i % ribbons.length]
+    g.fillStyle = '#fffaf0'
+    g.fillRect(0, 0, 744, 444)
+    g.fillStyle = ribbon
+    g.fillRect(0, 0, 744, 34)
+    g.fillStyle = '#1a1f2e'
+    const words = name.split(' ')
+    // Two lines, split where they come out most even.
+    const cut = words.map((_, j) => Math.abs(words.slice(0, j).join(' ').length - words.slice(j).join(' ').length)).reduce((b, v, j, all) => (v < all[b] ? j : b), 0)
+    const lines = words.length > 1 ? [words.slice(0, cut || 1).join(' '), words.slice(cut || 1).join(' ')] : [name]
+    let size = 128
+    do g.font = `900 ${(size -= 2)}px ${FONT}`
+    while (lines.some((l) => g.measureText(l).width > 656))
+    const top = lines.length > 1 ? 190 - size * 0.5 : 190
+    lines.forEach((l, j) => g.fillText(l, 44, top + size * (0.35 + j)))
+    g.fillStyle = '#35405a'
+    size = 62
+    do g.font = `700 ${(size -= 1)}px ${FONT}`
+    while (g.measureText(by).width > 530)
+    g.fillText(by, 44, 392)
+    g.fillStyle = ribbon
+    for (const x of [-26, 8]) g.fillRect(646 + x, 360, 20, 74)
+    g.fillStyle = '#ffc51f'
+    g.beginPath()
+    g.arc(647, 346, 48, 0, 7)
+    g.fill()
+    g.strokeStyle = ribbon
+    g.lineWidth = 6
+    g.beginPath()
+    g.arc(647, 346, 34, 0, 7)
+    g.stroke()
+  })
+}

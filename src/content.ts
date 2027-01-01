@@ -325,13 +325,10 @@ export const skills = [
   ['Frontend', ['React.js', 'Next.js', 'TypeScript', 'JavaScript', 'HTML5', 'CSS3', 'Tailwind CSS', 'PrimeReact', 'Responsive Web Design', 'Vite']],
   ['Backend', ['C#', '.NET', 'ASP.NET Core Web API', 'RESTful APIs', 'Microsoft SQL Server', 'SQL', 'FastAPI', 'PostgreSQL', 'Node.js', 'Express.js']],
   ['AI and data', ['Python', 'Machine Learning', 'scikit-learn', 'OpenCV', 'Computer Vision', 'YOLOv3', 'Flask', 'Pandas', 'NumPy']],
-  ['Tools and process', ['Git', 'GitHub', 'Azure DevOps', 'Docker', 'Agile', 'Code Review', 'Figma']],
+  ['Tools and process', ['Git', 'GitHub', 'Azure DevOps', 'Code Review']],
   ['Domain', ['Electronic Health Records (EHR)', 'Healthcare IT']],
   ['Soft skills', ['Mentoring', 'Knowledge transfer', 'Technical interviewing', 'Event organising']],
 ] as [string, string[]][]
-
-/** Listed in the resume and Quick view, but left off the "Beyond the code" panel. */
-export const offPanel = ['Figma', 'Agile', 'Docker']
 
 /** The skills worth stopping for. `core` names come from the list above; `sign` is painted over the road. */
 export const skillStops = [
@@ -365,13 +362,14 @@ export const education = [
   },
 ]
 
+/** Name, issuer, and the short name painted on the certificate wall. */
 export const certifications = [
-  ['AI, Machine Learning & SAP Technologies (training program)', 'Edunet Foundation, 2025'],
-  ['Python, Data Analysis & Machine Learning (training program)', 'Code For India Foundation, 2024'],
-  ['Machine Learning A-Z: AI, Python & R + ChatGPT Prize [2025]', 'Udemy'],
-  ['The Complete Python Developer', 'Udemy'],
-  ['Programming for Everybody (Getting Started with Python)', 'Coursera, University of Michigan'],
-  ['Python Certification', 'GeeksforGeeks'],
+  ['AI, Machine Learning & SAP Technologies (training program)', 'Edunet Foundation, 2025', 'AI, ML and SAP'],
+  ['Python, Data Analysis & Machine Learning (training program)', 'Code For India Foundation, 2024', 'Python and Data Analysis'],
+  ['Machine Learning A-Z: AI, Python & R + ChatGPT Prize [2025]', 'Udemy', 'Machine Learning A-Z'],
+  ['The Complete Python Developer', 'Udemy', 'Complete Python Developer'],
+  ['Programming for Everybody (Getting Started with Python)', 'Coursera, University of Michigan', 'Programming for Everybody'],
+  ['Python Certification', 'GeeksforGeeks', 'Python'],
 ]
 
 export const activities = [

@@ -223,7 +223,7 @@ export function People() {
     }
     put(64, -34, -146, 4.9, 1.9)
     put(26, -392, -536, 5.1, 2.6)
-    put(18, -900, -960, 5, 2.6)
+    put(18, -896, -942, 5, 2.6)
     put(24, -968, -1032, 4.7, 0.6)
     const shapes = [person(false), person(true)]
     const lists = [0, 1].map((d) => crowd.filter((c) => c.dress === d))
