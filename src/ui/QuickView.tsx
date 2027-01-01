@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { about, certifications, education, hero, jobs, person, projects, skills, skillStops } from '../content'
+import { about, aiStory, certifications, education, hero, jobs, person, projects, skills, skillStops } from '../content'
 import { quickView, useStore } from '../state/journey'
 import { Proof } from './Chapters'
 
@@ -62,6 +62,11 @@ export function QuickView() {
             </li>
           ))}
         </ul>
+
+        <h3>{aiStory.title}</h3>
+        {aiStory.paragraphs.slice(2).map((p) => <p key={p} className="gap">{p}</p>)}
+        <a className="link" href={aiStory.link.href} target="_blank" rel="noreferrer">{aiStory.link.label}</a>
+        <p className="meta">{aiStory.note}</p>
 
         <h3>Education</h3>
         {education.map((e) => (

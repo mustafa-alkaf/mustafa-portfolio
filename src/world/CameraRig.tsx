@@ -38,7 +38,8 @@ const shots: Shot[] = [
   shot(stops.certifications, -0.1, 14, 5, 16, 5, 52, -0.2),
   shot(stops.activities, -0.12, 12.5, 4, 14, 4, 54, 0.2),
   shot(stops.now, 0.15, 14, 5, 20, 9, 54, -0.2),
-  shot(-1080, 0, 16, 5, 30, 13, 56, 0),
+  shot(stops.ai, 0.06, 19, 5, 34, 9, 56, 0.19),
+  shot(stops['ai-net'], 0.07, 19, 5, 38, 10, 56, 0.19),
   shot(stops.contact, 0.08, 19, 5, 40, 12.5, 56, 0.19),
 ]
 

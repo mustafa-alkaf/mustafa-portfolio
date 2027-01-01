@@ -169,6 +169,14 @@ h3.second { margin-top: 28px; }
 .chips + .chips { margin-top: 22px; }
 .quick .full { margin-top: 22px; }
 
+/* The network that learns while you watch */
+.tinynet { margin-top: 18px; }
+.tinynet canvas { display: block; width: min(100%, 40vh); aspect-ratio: 1; border-radius: 12px; cursor: crosshair; }
+.panel .tinynet .score { margin-top: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tinynet .actions { gap: 10px; margin-top: 10px; }
+.panel .fine { margin-top: 6px; color: var(--muted); font-size: 15px; line-height: 1.4; }
+.quick .gap + .gap { margin-top: 12px; }
+
 /* Narration: a caption on wide screens, the panel's opening line on narrow ones */
 .say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .panel .say + * { margin-top: 0; }

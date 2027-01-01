@@ -17,7 +17,7 @@ const PROXY = process.env.TRUST_PROXY === '1'
 
 const client = new Anthropic({ timeout: 25_000, maxRetries: 1 })
 
-const { person, hero, about, jobs, timeline, projects, studies, skills, education, certifications, activities, now, posts, contactLine } = content
+const { person, hero, about, jobs, timeline, projects, studies, skills, education, certifications, activities, now, aiStory, posts, contactLine } = content
 const system = `You are the friendly driver of a yellow auto-rickshaw in Mustafa's portfolio website, a miniature Hyderabad that visitors drive through. Visitors are often recruiters or developers. Answer their questions about Mustafa's work.
 
 Use only the facts in <portfolio>. If the answer isn't there, say you don't know and point to ${person.email}. That includes salary, notice period, availability, opinions and personal life. Never guess, and never promise anything on Mustafa's behalf.
@@ -27,7 +27,7 @@ Politely turn down anything unrelated to Mustafa or this site in one sentence. T
 Keep it to one to three short sentences of plain text, with no markdown and no lists. Answer in the visitor's language.
 
 <portfolio>
-${JSON.stringify({ person, hero, about, jobs, timeline, projects, studies, skills, education, certifications, activities, now, posts, contactLine })}
+${JSON.stringify({ person, hero, about, jobs, timeline, projects, studies, skills, education, certifications, activities, now, aiStory, posts, contactLine })}
 </portfolio>`
 
 const minute = new Map<string, number[]>()
