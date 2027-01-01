@@ -117,8 +117,8 @@ export const stops: Record<string, number> = {
   about: -42,
   facts: -112,
   bridge: -288,
-  'job-fulltime': -412,
-  'job-intern': -462,
+  'job-intern': -412,
+  'job-fulltime': -462,
   timeline: -505,
   'projects-title': -545,
   'skills-title': -775,
@@ -136,6 +136,8 @@ export const stops: Record<string, number> = {
 }
 /** The billboards share the stretch between the two signs evenly, however many there are. */
 projects.forEach((p, i) => (stops[p.id] = -563 - (i * 188) / (projects.length - 1)))
+/** Billboards alternate: 1 stands on the right of the road, -1 on the left. The text takes the other side. */
+export const boardSide = (id: string) => (projects.findIndex((p) => p.id === id) % 2 ? -1 : 1)
 
 export const COIN_FROM = -792
 export const COIN_STEP = -9.2

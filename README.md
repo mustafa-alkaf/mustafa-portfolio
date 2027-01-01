@@ -16,7 +16,7 @@ A portfolio you drive through. Scrolling takes a yellow auto-rickshaw across a m
 - **Collect all eight coins** and there are fireworks at the fort.
 - **Rain** and **Sound** switch on the monsoon and the engine. These sounds are synthesised in the browser.
 - **AI**, near the end, has a small neural network that trains in the browser. Tap it to add dots it doesn't expect.
-- **Ask driver** answers questions and takes you to the right place.
+- **Ask driver** answers questions, takes you to the right place and follows orders: try "make it rain" or "make it night".
 - **Quick view** shows everything on one plain page.
 
 ## Run it

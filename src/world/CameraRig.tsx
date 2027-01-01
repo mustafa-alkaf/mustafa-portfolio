@@ -3,7 +3,8 @@ import { useMemo } from 'react'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { driving, focus, journey, reducedMotion, worldReady } from '../state/journey'
 import { boards } from './buildings'
-import { at, groundAt, heading, ROAD_LENGTH, shift, stops, uAtZ } from './route'
+import { projects } from '../content'
+import { at, boardSide, groundAt, heading, ROAD_LENGTH, shift, stops, uAtZ } from './route'
 
 /**
  * The film's shot list. Between stops the camera eases from one framing to the next.
@@ -23,12 +24,11 @@ const shots: Shot[] = [
   shot(-262, 1.05, 46, 13, 12, 8, 46, 0),
   shot(-318, 0.8, 40, 9, 14, 8, 48, 0),
   shot(-376, 0.12, 15, 5, 22, 10, 56, -0.08),
-  shot(stops['job-fulltime'], -0.12, 13, 4, 22, 9, 58, -0.21),
-  shot(stops['job-intern'], -0.1, 13, 4, 22, 8.5, 56, -0.21),
+  shot(stops['job-intern'], -0.12, 13, 4, 22, 9, 58, -0.21),
+  shot(stops['job-fulltime'], -0.1, 13, 4, 22, 8.5, 56, -0.21),
   shot(stops.timeline, -0.12, 13, 4.6, 20, 7, 54, -0.21),
   shot(stops['projects-title'], 0.1, 15, 5, 18, 4.5, 54, 0),
-  shot(stops.ehr, 0.02, 12, 3.8, 15, 3.8, 52, 0.08),
-  shot(stops.portfolio, 0.02, 12, 3.8, 15, 3.8, 52, 0.08),
+  ...projects.map((p) => shot(stops[p.id], boardSide(p.id) * 0.02, 12, 3.8, 15, 3.8, 52, boardSide(p.id) * 0.08)),
   shot(stops['skills-title'], 0.1, 14, 6, 16, 3.4, 54, 0),
   shot(stops['skills-frontend'], 0.08, 13, 4.4, 18, 4.6, 54, -0.2),
   shot(stops['skills-ai'], 0.08, 13, 4.4, 18, 4.6, 54, -0.2),

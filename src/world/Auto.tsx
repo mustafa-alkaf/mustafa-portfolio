@@ -155,7 +155,9 @@ export function Auto() {
     beam.material.opacity = n * 0.5
     tail.emissiveIntensity = 0.15 + n * 0.85
     rear.emissiveIntensity = 0.1 + n * 0.45
-    cabin.current.intensity = n * 60
+    // Under the Charminar the walls are close enough for this light to bleach them.
+    const inside = Math.max(0, 1 - Math.abs(p.z + 1) / 26)
+    cabin.current.intensity = n * 60 * (1 - Math.min(1, inside * 2.4) * 0.72)
   })
 
   return (

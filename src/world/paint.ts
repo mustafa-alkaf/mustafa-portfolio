@@ -17,9 +17,7 @@ export function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingCon
 const palette: Record<string, [bg: string, ink: string, pop: string]> = {
   ehr: ['#0e6f6b', '#ffffff', '#ffd23f'],
   ephd: ['#f4b41a', '#1c2440', '#c8371f'],
-  meridian: ['#16305c', '#ffffff', '#ffc51f'],
-  kaizen: ['#f3efe4', '#17352e', '#e2572b'],
-  hvsite: ['#c8382c', '#fff8ea', '#ffd23f'],
+  websites: ['#16305c', '#ffffff', '#ffc51f'],
   hrms: ['#3557b7', '#ffffff', '#9fe0d0'],
   smartvision: ['#171b2e', '#ffffff', '#4be3a4'],
   healthcare: ['#e9f3ee', '#143b3a', '#d8433b'],
@@ -48,40 +46,6 @@ const emblems: Record<string, (g: CanvasRenderingContext2D, ink: string, pop: st
       g.ellipse(0, y - 22, 130, 38, 0, Math.PI, Math.PI * 2)
       g.fill()
     }
-  },
-  meridian(g, ink, pop) {
-    g.strokeStyle = ink
-    for (const rx of [150, 92, 32]) {
-      g.beginPath()
-      g.ellipse(0, 0, rx, 150, 0, 0, 7)
-      g.stroke()
-    }
-    g.strokeStyle = pop
-    g.beginPath()
-    g.moveTo(-150, 0)
-    g.lineTo(150, 0)
-    g.stroke()
-  },
-  kaizen(g, ink, pop) {
-    ;[70, 130, 190, 260].forEach((h, i) => {
-      g.fillStyle = i === 3 ? pop : ink
-      g.fillRect(-150 + i * 80, 140 - h, 58, h)
-    })
-  },
-  hvsite(g, ink, pop) {
-    g.fillStyle = ink
-    g.beginPath()
-    g.moveTo(-170, 0)
-    g.quadraticCurveTo(0, -190, 170, 0)
-    g.quadraticCurveTo(0, 190, -170, 0)
-    g.fill()
-    g.fillStyle = pop
-    g.beginPath()
-    g.arc(0, 0, 66, 0, 7)
-    g.fill()
-    g.fillStyle = '#7c1a12'
-    g.fillRect(-12, -40, 24, 80)
-    g.fillRect(-40, -12, 80, 24)
   },
   hrms(g, ink, pop) {
     ;[[-95, 25, 0.8, ink], [95, 25, 0.8, ink], [0, 0, 1.1, pop]].forEach(([x, y, s, c]) => {
@@ -160,13 +124,76 @@ const emblems: Record<string, (g: CanvasRenderingContext2D, ink: string, pop: st
   },
 }
 
+/** The three websites share one billboard, a panel each. */
+const sites: [name: string[], bg: string, ink: string, pop: string, emblem: (g: CanvasRenderingContext2D, ink: string, pop: string) => void][] = [
+  [['Meridian'], '#2a57a5', '#ffffff', '#ffc51f', (g, ink, pop) => {
+    g.strokeStyle = ink
+    for (const rx of [150, 92, 32]) {
+      g.beginPath()
+      g.ellipse(0, 0, rx, 150, 0, 0, 7)
+      g.stroke()
+    }
+    g.strokeStyle = pop
+    g.beginPath()
+    g.moveTo(-150, 0)
+    g.lineTo(150, 0)
+    g.stroke()
+  }],
+  [['Kaizen', 'Health'], '#f3efe4', '#17352e', '#e2572b', (g, ink, pop) => {
+    ;[70, 130, 190, 260].forEach((h, i) => {
+      g.fillStyle = i === 3 ? pop : ink
+      g.fillRect(-150 + i * 80, 140 - h, 58, h)
+    })
+  }],
+  [['Health', 'Vision'], '#c8382c', '#fff8ea', '#ffd23f', (g, ink, pop) => {
+    g.fillStyle = ink
+    g.beginPath()
+    g.moveTo(-170, 0)
+    g.quadraticCurveTo(0, -190, 170, 0)
+    g.quadraticCurveTo(0, 190, -170, 0)
+    g.fill()
+    g.fillStyle = pop
+    g.beginPath()
+    g.arc(0, 0, 66, 0, 7)
+    g.fill()
+    g.fillStyle = '#7c1a12'
+    g.fillRect(-12, -40, 24, 80)
+    g.fillRect(-40, -12, 80, 24)
+  }],
+]
+function websitesArt(g: CanvasRenderingContext2D, pop: string) {
+  g.fillStyle = pop
+  g.font = `900 108px ${FONT}`
+  g.fillText('Frontend built solo', 48, 134)
+  sites.forEach(([name, bg, ink, tint, emblem], i) => {
+    const x = 48 + i * 402
+    g.fillStyle = bg
+    g.beginPath()
+    g.roundRect(x, 186, 380, 420, 26)
+    g.fill()
+    g.save()
+    g.translate(x + 190, 318)
+    g.scale(0.56, 0.56)
+    g.lineWidth = 20
+    g.lineJoin = g.lineCap = 'round'
+    emblem(g, ink, tint)
+    g.restore()
+    g.fillStyle = ink
+    g.font = `900 72px ${FONT}`
+    g.textAlign = 'center'
+    name.forEach((w, j) => g.fillText(w, x + 190, (name.length > 1 ? 492 : 526) + j * 70))
+    g.textAlign = 'left'
+  })
+}
+
 export function boardArt(p: Project) {
   const [bg, ink, pop] = palette[p.id]
   return canvasTexture(1280, 652, (g) => {
     g.fillStyle = bg
     g.fillRect(0, 0, 1280, 652)
-    g.fillStyle = ink
     g.textBaseline = 'alphabetic'
+    if (p.id === 'websites') return websitesArt(g, pop)
+    g.fillStyle = ink
     const words = p.board.split(' ')
     let size = 170
     const fits = () => {

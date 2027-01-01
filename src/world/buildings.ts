@@ -1,7 +1,7 @@
-import { BoxGeometry, BufferGeometry, Path, PlaneGeometry, Shape, Vector3 } from 'three'
+import { BoxGeometry, BufferGeometry, CylinderGeometry, Path, PlaneGeometry, Shape, Vector3 } from 'three'
 import { projects } from '../content'
-import { archPath, Kit, seeded } from './kit'
-import { beside, groundAt, LAKE, roadAtZ, ROAD_HALF, stops } from './route'
+import { archPath, archPoints, block, gateway, Kit, seeded } from './kit'
+import { beside, boardSide, groundAt, LAKE, roadAtZ, ROAD_HALF, stops } from './route'
 
 export interface Baked {
   solid: BufferGeometry
@@ -26,18 +26,9 @@ export function charminar(): Baked {
     const yaw = (side * Math.PI) / 2
     const dx = Math.sin(yaw) * (S / 2 - 0.6)
     const dz = Math.cos(yaw) * (S / 2 - 0.6)
-    const wall = new Shape()
-    wall.moveTo(-S / 2, 0)
-    wall.lineTo(-S / 2, H)
-    wall.lineTo(S / 2, H)
-    wall.lineTo(S / 2, 0)
-    wall.lineTo(-S / 2, 0)
-    wall.holes.push(archPath(new Path(), 10, 11.6, 0, 0))
-    k.slab(wall, 1.2, STONE, dx, 0, dz, yaw, 14)
+    k.slab(gateway(block(S, H), 10, 11.6), 1.2, STONE, dx, 0, dz, yaw, 14)
     // Raised rim around the arch
-    const rim = archPath(new Shape(), 11.4, 12.7)
-    rim.holes.push(archPath(new Path(), 9.8, 11.45))
-    k.slab(rim, 1.7, STONE_SHADE, dx, 0, dz, yaw, 14)
+    k.slab(gateway(archPoints(11.4, 12.7), 9.8, 11.45), 1.7, STONE_SHADE, dx, 0, dz, yaw, 14)
     // Upper arcade and its lattice windows
     const upper = new Shape()
     upper.moveTo(-S / 2 + 1.4, 0)
@@ -195,9 +186,10 @@ export function cableBridge(): Baked {
   return { solid: k.build(), cable: cable.build() }
 }
 
-export const MERIDIAN = { z: -440, side: -19 }
+/** Glass colours for the tech district: each tower gets its own. */
+const TINTS = ['#2fb3a6', '#ef7f5f', '#f2b23e', '#7d73da', '#3f97dd', '#e0658f', '#4cb878']
 
-/** HITEC City: glass towers, a round Cyber Towers, and the Meridian office. */
+/** The tech district: colourful glass towers, and the round Cyber Towers. */
 export function techCity(): Baked {
   const k = new Kit()
   const warm = new Kit(true)
@@ -210,38 +202,112 @@ export function techCity(): Baked {
     const yaw = p.yaw + (side > 0 ? -Math.PI / 2 : Math.PI / 2)
     for (const kit of [k, warm, cool, glass]) kit.origin(p.x, y, p.z, yaw)
   }
-  const tower = (w: number, d: number, h: number, frame: string) => {
-    glass.box(w, h, d, '#fff')
+  const tower = (w: number, d: number, h: number, frame: string, tint: string, x0 = 0, y0 = 0) => {
+    glass.box(w, h, d, tint, x0, y0)
     const floors = Math.floor(h / 2.6)
-    for (let i = 0; i <= floors; i++) k.box(w + 0.35, 0.42, d + 0.35, frame, 0, i * 2.6, 0)
-    for (const x of [-1, 1]) for (const z of [-1, 1]) k.box(0.7, h + 0.6, 0.7, frame, (x * w) / 2, 0, (z * d) / 2)
-    k.box(w * 0.5, 1.6, d * 0.5, '#c8d0d8', 0, h + 0.3, 0)
+    for (let i = 0; i <= floors; i++) k.box(w + 0.35, 0.42, d + 0.35, frame, x0, y0 + i * 2.6, 0)
+    for (const x of [-1, 1]) for (const z of [-1, 1]) k.box(0.7, h + 0.6, 0.7, frame, x0 + (x * w) / 2, y0, (z * d) / 2)
+    k.box(w * 0.5, 1.6, d * 0.5, '#c8d0d8', x0, y0 + h + 0.3, 0)
     const cols = Math.floor(w / 1.7)
     for (let f = 0; f < floors; f++)
       for (let c = 0; c < cols; c++) {
         const r = rnd()
         if (r > 0.5) continue
         const kit = r < 0.34 ? warm : cool
-        const x = -w / 2 + ((c + 0.5) * w) / cols
-        kit.box(1.15, 1.5, 0.08, '#fff', x, f * 2.6 + 0.8, d / 2 + 0.05)
-        if (rnd() < 0.7) kit.box(0.08, 1.5, 1.15, '#fff', (rnd() < 0.5 ? -1 : 1) * (w / 2 + 0.05), f * 2.6 + 0.8, -d / 2 + ((c + 0.5) * d) / cols)
+        const x = x0 - w / 2 + ((c + 0.5) * w) / cols
+        kit.box(1.15, 1.5, 0.08, '#fff', x, y0 + f * 2.6 + 0.8, d / 2 + 0.05)
+        if (rnd() < 0.7) kit.box(0.08, 1.5, 1.15, '#fff', x0 + (rnd() < 0.5 ? -1 : 1) * (w / 2 + 0.05), y0 + f * 2.6 + 0.8, -d / 2 + ((c + 0.5) * d) / cols)
       }
   }
-  const frames = ['#f2f4f6', '#dfe6ec', '#e8dcc8', '#cfd9e2', '#f0e6d6']
-  for (const side of [-1, 1])
-    for (let z = -388; z > -540; z -= 19) {
-      if (side > 0 && z < -425 && z > -455) continue // Cyber Towers
-      if (side < 0 && z < -425 && z > -455) continue // Meridian
-      place(z - rnd() * 4, side * (18 + rnd() * 7))
-      tower(10 + rnd() * 4, 10 + rnd() * 3, 16 + rnd() * 30, frames[Math.floor(rnd() * frames.length)])
-      if (rnd() < 0.8) {
-        place(z - 8, side * (40 + rnd() * 9))
-        tower(12, 12, 28 + rnd() * 28, frames[Math.floor(rnd() * frames.length)])
+  const garden = (w: number, d: number, x: number, y: number, z: number, n: number) => {
+    for (let i = 0; i < n; i++) k.rock(0.75 + rnd() * 0.5, i % 2 ? '#4f9a55' : '#74b560', x + (rnd() - 0.5) * w, y + 0.5, z + (rnd() - 0.5) * d)
+  }
+
+  /** Every floor turns a little further than the one below. */
+  const twist = (floors: number, tint: string, frame: string) => {
+    for (let f = 0; f <= floors; f++) {
+      const a = f * 0.075
+      const y = f * 2.6
+      k.add(new BoxGeometry(11.4, 0.5, 11.4), frame, 0, y + 0.25, 0, [0, a, 0])
+      if (f === floors) break
+      glass.add(new BoxGeometry(10.2, 2.2, 10.2), tint, 0, y + 1.5, 0, [0, a, 0])
+      for (let c = 0; c < 5; c++) {
+        if (rnd() > 0.5) continue
+        const x = (c - 2) * 1.9
+        warm.add(new BoxGeometry(1.3, 1.4, 0.08), '#fff', Math.cos(a) * x + Math.sin(a) * 5.14, y + 1.5, -Math.sin(a) * x + Math.cos(a) * 5.14, [0, a, 0])
       }
     }
+    k.cyl(0.12, 0.2, 7, '#f2f4f6', 0, floors * 2.6 + 0.4, 0, 6)
+  }
+  /** Three boxes, each set back from the one below, with planted ledges. */
+  const steps = (tints: string[], frame: string) => {
+    let y = 0
+    ;[[14, 13], [10.6, 13], [7.2, 10.4]].forEach(([w, h], i) => {
+      tower(w, w, h, frame, tints[i], 0, y)
+      y += h
+      if (i < 2) garden(w - 1, 1, 0, y + 0.3, w / 2 - 0.9, 7)
+    })
+    k.cyl(0.1, 0.22, 9, '#f2f4f6', 0, y + 1.6, 0, 6)
+  }
+  /** A curved sail leaning on a white spine. */
+  const sail = (h: number, tint: string) => {
+    const s = new Shape()
+    s.moveTo(-6, 0)
+    s.lineTo(-6, h)
+    s.quadraticCurveTo(7.5, h * 0.8, 6.5, 0)
+    s.lineTo(-6, 0)
+    glass.slab(s, 9, tint, 0, 0, 0, 0, 18)
+    k.box(1, h + 3.4, 9.8, '#ffffff', -6.3)
+    for (let y = 0; y < h - 1.5; y += 2.6) {
+      let t = 0
+      while (t < 1 && (1 - t) ** 2 * h + 2 * t * (1 - t) * h * 0.8 > y) t += 0.01
+      const right = (1 - t) ** 2 * -6 + 2 * t * (1 - t) * 7.5 + t * t * 6.5
+      k.box(right + 6.4, 0.36, 9.5, '#ffffff', (right - 6) / 2, y)
+      for (let x = -4.6; x < right - 1.2; x += 1.9) if (rnd() < 0.42) (rnd() < 0.7 ? warm : cool).box(1.3, 1.4, 0.08, '#fff', x, y + 0.8, 4.56)
+    }
+  }
+  /** Two towers joined by a garden in the sky. */
+  const gate = (left: string, right: string) => {
+    tower(7, 9, 34, '#ffffff', left, -7.5)
+    tower(7, 9, 28.6, '#ffffff', right, 7.5)
+    k.box(22, 1.4, 8, '#ffffff', 0, 20.4, 0).box(8.4, 0.9, 0.2, '#dfe6ec', 0, 21.8, 3.9)
+    garden(7, 5, 0, 21.9, 0, 9)
+  }
+  /** A drum wrapped in coloured fins. */
+  const drum = (h: number) => {
+    glass.cyl(6.6, 6.6, h, '#3f97dd', 0, 0, 0, 30)
+    for (let y = 0; y <= h; y += 2.6) k.cyl(7, 7, 0.4, '#ffffff', 0, y, 0, 30)
+    for (let i = 0; i < 30; i++) {
+      const a = (i / 30) * Math.PI * 2
+      k.box(0.24, h + 1.4, 1, TINTS[i % TINTS.length], Math.sin(a) * 7.2, 0, Math.cos(a) * 7.2, a)
+      for (let y = 0; y < h - 2; y += 2.6) if (rnd() < 0.3) warm.box(1, 1.4, 0.08, '#fff', Math.sin(a + 0.1) * 6.64, y + 0.8, Math.cos(a + 0.1) * 6.64, a + 0.1)
+    }
+    k.cyl(5, 5, 0.5, '#3c4658', 0, h + 1.2, 0, 30).cyl(3.4, 3.4, 0.56, '#f2b23e', 0, h + 1.2, 0, 30).cyl(2.9, 2.9, 0.6, '#3c4658', 0, h + 1.2, 0, 30)
+  }
+
+  const frames = ['#ffffff', '#f6ead2', '#e9eef3', '#fbf4e6']
+  let n = 0
+  const plain = (z: number, side: number, w: number, d: number, h: number) => {
+    place(z, side)
+    tower(w, d, h, frames[n % frames.length], TINTS[(n++ * 3) % TINTS.length])
+  }
+  // Left of the road, then right
+  place(-392, -20), twist(14, '#2fb3a6', '#ffffff')
+  place(-413, -21), sail(38, '#ef7f5f')
+  place(-440, -21), gate('#7d73da', '#f2b23e')
+  place(-462, -20), drum(26)
+  place(-500, -21), steps(['#e0658f', '#7d73da', '#3f97dd'], '#ffffff')
+  plain(-522, -21, 12, 11, 24)
+  place(-390, 21), steps(['#3f97dd', '#2fb3a6', '#f2b23e'], '#ffffff')
+  place(-413, 21), gate('#e0658f', '#4cb878')
+  place(-464, 20), sail(32, '#7d73da')
+  place(-498, 21), twist(12, '#f2b23e', '#ffffff')
+  plain(-522, 21, 12, 11, 30)
+  for (const side of [-1, 1]) for (const z of [-396, -417, -440, -461, -497, -519]) plain(z - rnd() * 4, side * (42 + rnd() * 9), 12, 12, 30 + rnd() * 26)
+
   place(-440, 23)
-  glass.cyl(10.4, 10.4, 21, '#fff', 0, 0, 0, 36)
-  for (let i = 0; i <= 8; i++) k.cyl(10.9, 10.9, 0.7, '#f3ead9', 0, i * 2.6, 0, 36)
+  glass.cyl(10.4, 10.4, 21, '#3f97dd', 0, 0, 0, 36)
+  for (let i = 0; i <= 8; i++) k.cyl(10.9, 10.9, 0.7, i % 2 ? '#f3ead9' : '#ef7f5f', 0, i * 2.6, 0, 36)
   k.cyl(4, 4, 3, '#f3ead9', 0, 21, 0, 24)
   for (let f = 0; f < 8; f++)
     for (let i = 0; i < 28; i++)
@@ -249,11 +315,6 @@ export function techCity(): Baked {
         const a = (i / 28) * Math.PI * 2
         warm.box(1.4, 1.4, 0.1, '#fff', Math.sin(a) * 10.42, f * 2.6 + 0.9, Math.cos(a) * 10.42, a)
       }
-  place(MERIDIAN.z, MERIDIAN.side)
-  tower(17, 11, 15.6, '#ffffff')
-  k.box(18, 4.2, 12, '#16305c', 0, 15.8, 0)
-  k.box(7, 0.4, 4, '#ffc51f', 0, 3.6, 7)
-  k.box(0.3, 3.6, 0.3, '#ffffff', -3, 0, 8.6).box(0.3, 3.6, 0.3, '#ffffff', 3, 0, 8.6)
 
   // Metro viaduct over the road
   const m = roadAtZ(-478)
@@ -265,11 +326,73 @@ export function techCity(): Baked {
   return { solid: k.build(), warm: warm.build(), cool: cool.build(), glass: glass.build() }
 }
 
+/** A clock tower where the old city ends, and a white palace on the plain behind the billboards. */
+export const CLOCK = { z: -176, side: 17 }
+export const PALACE = { z: -652, side: -66 }
+export function oldLandmarks(): Baked {
+  const k = new Kit()
+  const warm = new Kit(true)
+  const c = beside(CLOCK.z, CLOCK.side)
+  const cy = groundAt(c.x, c.z) - 0.4
+  for (const kit of [k, warm]) kit.origin(c.x, cy, c.z, c.yaw)
+  const CREAM = '#f7e7c6'
+  const RED = '#c8503c'
+  k.box(8, 1.2, 8, '#e3cda2').box(6.4, 0.8, 6.4, CREAM, 0, 1.2)
+  k.box(4.6, 7, 4.6, RED, 0, 2).box(5.2, 0.6, 5.2, CREAM, 0, 9).box(3.9, 7, 3.9, CREAM, 0, 9.6).box(4.7, 0.5, 4.7, RED, 0, 16.6).box(3.7, 4, 3.7, CREAM, 0, 17.1).box(4.9, 0.6, 4.9, RED, 0, 21.1)
+  k.cyl(1.7, 1.9, 1.2, CREAM, 0, 21.7, 0, 8).ball(1.75, '#1f9a8a', 0, 23.3, 0, [1, 1.15, 1], 16).cone(0.24, 1.8, '#e0a92e', 0, 25, 0, 6)
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2
+    const [s, t] = [Math.sin(a), Math.cos(a)]
+    warm.slab(archPath(new Shape(), 1.5, 3.6), 0.2, '#fff', s * 2.3, 3.4, t * 2.3, a, 8)
+    warm.slab(archPath(new Shape(), 1.2, 3), 0.2, '#fff', s * 1.96, 11.4, t * 1.96, a, 8)
+    k.add(new CylinderGeometry(1.5, 1.5, 0.2, 28), '#23262e', s * 1.9, 19.1, t * 1.9, [Math.PI / 2, 0, -a]).add(new CylinderGeometry(1.3, 1.3, 0.3, 28), '#fffaf0', s * 1.9, 19.1, t * 1.9, [Math.PI / 2, 0, -a])
+    // Ten past ten
+    for (const [len, turn] of [[0.75, -1.05], [1.05, 1.05]]) {
+      const hand = new BoxGeometry(0.14, len, 0.06).translate(0, len / 2, 0).rotateZ(-turn).translate(0, 19.1, 2.09)
+      k.add(hand, '#23262e', 0, 0, 0, [0, a, 0])
+    }
+    k.cyl(0.3, 0.36, 1.6, CREAM, (i % 2 ? 1 : -1) * 2, 21.7, (i < 2 ? 1 : -1) * 2, 8).ball(0.42, '#1f9a8a', (i % 2 ? 1 : -1) * 2, 23.4, (i < 2 ? 1 : -1) * 2, [1, 1.2, 1], 8)
+  }
+
+  const p = beside(PALACE.z, PALACE.side)
+  const py = groundAt(p.x, p.z) + 1
+  for (const kit of [k, warm]) kit.origin(p.x, py, p.z, p.yaw + Math.PI / 2)
+  const WHITE = '#fbf6ea'
+  const TRIM = '#8fc3d8'
+  k.box(66, 9, 26, '#e7d9bd', 0, -8.4, 2)
+  for (const s of [-1, 1]) {
+    k.box(19, 9.6, 11, WHITE, s * 17, 0.6, 0).box(20, 0.6, 12, TRIM, s * 17, 5.2, 0).box(20, 0.7, 12, TRIM, s * 17, 10.2, 0)
+    k.box(9, 12.4, 13, WHITE, s * 28, 0.6, 0).box(10, 0.7, 14, TRIM, s * 28, 13, 0)
+    k.cyl(3.4, 3.4, 1.6, WHITE, s * 28, 13.7, 0, 16).ball(3.5, '#3aa6b9', s * 28, 15.6, 0, [1, 1.05, 1], 20).cone(0.3, 2.2, '#e0a92e', s * 28, 19, 0, 6)
+    for (let i = 0; i < 5; i++)
+      for (const f of [0, 1]) {
+        const x = s * (9.6 + i * 3.6)
+        k.slab(archPath(new Shape(), 2.2, 3.4), 0.3, '#ffffff', x, 1.2 + f * 4.7, 5.5, 0, 6)
+        warm.slab(archPath(new Shape(), 1.5, 2.8), 0.4, '#fff', x, 1.3 + f * 4.7, 5.55, 0, 6)
+      }
+    for (const f of [0, 1]) warm.slab(archPath(new Shape(), 2.4, 4), 0.4, '#fff', s * 28, 1.4 + f * 5.6, 6.5, 0, 6)
+  }
+  k.box(15, 13, 13, WHITE, 0, 0.6, 0).box(16, 0.7, 14, TRIM, 0, 13.6, 0)
+  for (let i = 0; i < 6; i++) k.cyl(0.55, 0.65, 11, '#ffffff', -6.25 + i * 2.5, 0.6, 9, 12)
+  k.box(16, 1.2, 4.4, '#ffffff', 0, 11.6, 8.4)
+  const gable = new Shape()
+  gable.moveTo(-8.2, 0)
+  gable.lineTo(0, 3.6)
+  gable.lineTo(8.2, 0)
+  gable.lineTo(-8.2, 0)
+  k.slab(gable, 4.6, '#ffffff', 0, 12.8, 8.4)
+  for (const x of [-4.2, 0, 4.2]) warm.slab(archPath(new Shape(), 2.4, 5.6), 0.3, '#fff', x, 0.8, 6.55, 0, 8)
+  k.cyl(5, 5, 2.6, WHITE, 0, 14.2, -1, 20).ball(5.2, '#3aa6b9', 0, 17, -1, [1, 1.1, 1], 24).cyl(0.7, 0.9, 1, WHITE, 0, 22.4, -1, 10).cone(0.5, 3, '#e0a92e', 0, 23.2, -1, 8)
+  for (let i = 0; i < 6; i++) k.box(20 - i * 0.6, 0.24, 1, '#f3e6d2', 0, 0.5 - i * 0.22, 11.4 + i * 0.8)
+  return { solid: k.build(), warm: warm.build() }
+}
+
 /** Frames for the project billboards. The artwork is applied separately. */
 export const boards = projects.map((p) => {
   const z = stops[p.id] - 14.5
-  const spot = beside(z, 9.6)
-  return { project: p, x: spot.x, z: spot.z, y: groundAt(spot.x, spot.z), yaw: spot.yaw - 0.3 }
+  const side = boardSide(p.id)
+  const spot = beside(z, side * 9.6)
+  return { project: p, side, x: spot.x, z: spot.z, y: groundAt(spot.x, spot.z), yaw: spot.yaw - side * 0.3 }
 })
 export function billboards(): Baked {
   const k = new Kit()
@@ -299,14 +422,7 @@ export function campus(): Baked {
   const yaw = p.yaw + Math.PI / 2 - 0.35
   for (const kit of [k, warm]) kit.origin(p.x, y, p.z, yaw)
   k.box(62, 0.8, 24, '#e9dcc6', 0, -0.2, 2)
-  const gate = new Shape()
-  gate.moveTo(-8, 0)
-  gate.lineTo(-8, 19)
-  gate.lineTo(8, 19)
-  gate.lineTo(8, 0)
-  gate.lineTo(-8, 0)
-  gate.holes.push(archPath(new Path(), 9, 14.5))
-  k.slab(gate, 5, GRANITE_LIGHT, 0, 0.6, 3, 0, 14)
+  k.slab(gateway(block(16, 19), 9, 14.5), 5, GRANITE_LIGHT, 0, 0.6, 3, 0, 14)
   k.box(17.4, 0.7, 6.4, GRANITE, 0, 19.6, 3)
   k.box(14, 18, 5, GRANITE, 0, 0.6, -2)
   warm.slab(archPath(new Shape(), 8.4, 13.8), 0.3, '#fff', 0, 0.6, 0.6, 0, 12)
@@ -365,7 +481,7 @@ export function fort(): Baked {
   return { solid: k.build(), warm: warm.build() }
 }
 
-export const milestones = ([['ABOUT', 'about'], ['WORK', 'job-fulltime'], ['PROJECTS', 'projects-title'], ['SKILLS', 'skills-title'], ['STUDY', 'education'], ['AI', 'ai']] as const)
+export const milestones = ([['ABOUT', 'about'], ['WORK', 'job-intern'], ['PROJECTS', 'projects-title'], ['SKILLS', 'skills-title'], ['STUDY', 'education'], ['AI', 'ai']] as const)
   .map(([label, stop]) => ({ label, z: stops[stop] - 10 }))
 
 /** Street lamps along the whole route; also returns where each bulb hangs. */
@@ -376,7 +492,9 @@ export function streetLamps() {
   let side = 1
   for (let z = 56; z > -1130; z -= 21) {
     if (z > -32 || milestones.some((m) => Math.abs(m.z - z) < 7)) continue
-    side = z < -548 && z > -945 ? -1 : -side // billboards own the right verge
+    // Through the projects, stand across the road from the next billboard.
+    const next = z < -548 && boards.find((b) => b.z < z + 2)
+    side = next ? -next.side : z < -548 && z > -945 ? -1 : -side
     const p = beside(z, side * (ROAD_HALF + 1.15))
     const y = roadAtZ(z).y
     k.origin(p.x, y, p.z, p.yaw)
