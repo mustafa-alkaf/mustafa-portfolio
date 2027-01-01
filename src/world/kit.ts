@@ -1,6 +1,6 @@
 import {
   BoxGeometry, BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Euler,
-  ExtrudeGeometry, IcosahedronGeometry, Matrix4, Quaternion, Shape, SphereGeometry, Vector3,
+  ExtrudeGeometry, IcosahedronGeometry, Matrix4, Path, Quaternion, Shape, SphereGeometry, Vector2, Vector3,
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
@@ -93,6 +93,17 @@ export function archPath<T extends { moveTo(x: number, y: number): unknown; line
   path.lineTo(x - w / 2, y)
   return path
 }
+
+/**
+ * An outline with an archway cut up into it from the ground. The opening is part of the outline rather than
+ * a hole: a hole that touches the bottom edge leaves a strip of wall lying across the threshold.
+ */
+export function gateway(outer: Vector2[], w: number, h: number) {
+  const inner = archPath(new Path(), w, h).getPoints(14).slice(0, -1)
+  return new Shape([...outer, ...inner.reverse()])
+}
+export const archPoints = (w: number, h: number) => archPath(new Path(), w, h).getPoints(14).slice(0, -1)
+export const block = (w: number, h: number) => [new Vector2(-w / 2, 0), new Vector2(-w / 2, h), new Vector2(w / 2, h), new Vector2(w / 2, 0)]
 
 /** Seeded random so the city is identical on every visit. */
 export function seeded(seed: number) {

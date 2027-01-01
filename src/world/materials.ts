@@ -15,7 +15,8 @@ const glow = (day: string, night: string, strength: number) => {
 export const lit = {
   warm: glow('#3d5a73', '#ffb347', 1),
   cool: glow('#6fb3cc', '#4fc3e8', 0.75),
-  glass: glow('#5f9fbd', '#1c3f63', 0.6),
+  // The colour of each tower is in its geometry.
+  glass: glow('#ffffff', '#7f93c8', 0.5),
   cable: glow('#f4f1ea', '#36d6c3', 1),
   lamp: glow('#fff3d6', '#ffd58a', 1.4),
 }

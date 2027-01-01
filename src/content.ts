@@ -28,9 +28,11 @@ export const about = {
   ],
 }
 
+/** Newest first, as a resume lists them. The road shows them in the order they happened. */
 export const jobs = [
   {
     id: 'job-fulltime',
+    step: 'Now full-time',
     role: 'Software Developer',
     type: 'Full-time',
     org: 'Meridian Technology Solutions Inc.',
@@ -50,6 +52,7 @@ export const jobs = [
   },
   {
     id: 'job-intern',
+    step: 'Started as an intern',
     role: 'Software Developer Intern',
     type: 'Internship, 6 months',
     org: 'Meridian Technology Solutions Inc.',
@@ -106,30 +109,12 @@ export const projects: Project[] = [
     stack: ['React', 'Next.js', 'TypeScript'],
   },
   {
-    id: 'meridian',
-    title: 'Meridian company website',
-    board: 'Meridian website',
-    kind: 'Professional, solo build',
-    what: 'The corporate website of Meridian Technology Solutions.',
-    points: ['Designed in Figma and built solo.', 'Rebuilt to a new design during a redesign.'],
-    stack: ['Next.js', 'TypeScript', 'Tailwind CSS'],
-  },
-  {
-    id: 'kaizen',
-    title: 'Kaizen Health website',
-    board: 'Kaizen Health',
-    kind: 'Client work, solo build',
-    what: 'A website for a healthcare client.',
-    points: ['Designed and built solo.'],
-    stack: ['Next.js', 'TypeScript', 'Tailwind CSS'],
-  },
-  {
-    id: 'hvsite',
-    title: 'Health Vision product website',
-    board: 'Health Vision',
-    kind: 'Client work, solo build',
-    what: 'The marketing website for the Health Vision product.',
-    points: ['Designed and built solo.'],
+    id: 'websites',
+    title: 'Three production websites',
+    board: 'Three websites',
+    kind: 'Company and client work, frontend built solo',
+    what: 'The Meridian company website, the Kaizen Health website and the Health Vision product website.',
+    points: ['Built the frontend of all three single-handedly.', "Designed Meridian's in Figma, then rebuilt it during a redesign."],
     stack: ['Next.js', 'TypeScript', 'Tailwind CSS'],
   },
   {
@@ -241,24 +226,18 @@ export const studies: Record<string, Study> = {
     flow: [{ label: 'React and Next.js frontend', mine: true }, { label: 'API integration', mine: true }, { label: 'Backend and database' }],
     note: PRIVATE,
   },
-  meridian: {
-    need: 'Meridian needed a company website, and later a new design for it.',
-    built: ['The design, in Figma.', 'The whole site, single-handedly.', 'A rebuild to the new design during the redesign.'],
+  websites: {
+    need: 'Meridian needed a company website, Kaizen Health needed one as a client, and the Health Vision product needed a site to present it.',
+    built: [
+      'The frontend of all three websites, single-handedly.',
+      'Meridian: designed in Figma, built, then rebuilt to a new design during the redesign.',
+      'Kaizen Health: the website of a healthcare client.',
+      'Health Vision: the marketing website for the product.',
+    ],
     hard: 'Turning a design into code is about spacing, responsiveness and restrained motion as much as layout.',
     result: 'Recognized by the Managing Director for solo website delivery.',
-    flow: [{ label: 'Figma design', mine: true }, { label: 'Next.js and Tailwind CSS build', mine: true }, { label: 'Company website', mine: true }],
-  },
-  kaizen: {
-    need: 'A healthcare client needed a website.',
-    built: ['The design and the build, single-handedly.'],
-    result: 'One of three production websites built solo.',
-    flow: [{ label: 'Design', mine: true }, { label: 'Next.js and Tailwind CSS build', mine: true }, { label: 'Client website', mine: true }],
-  },
-  hvsite: {
-    need: 'The Health Vision product needed a website of its own to present it.',
-    built: ['The design and the build, single-handedly.'],
-    result: 'One of three production websites built solo.',
-    flow: [{ label: 'Design', mine: true }, { label: 'Next.js and Tailwind CSS build', mine: true }, { label: 'Product website', mine: true }],
+    flow: [{ label: 'Design', mine: true }, { label: 'Next.js and Tailwind CSS frontend', mine: true }, { label: 'Three websites in production', mine: true }],
+    numbers: [['3', 'production websites'], ['1', 'frontend developer']],
   },
   hrms: {
     need: 'An internal platform for employee and administrative workflows.',
@@ -312,16 +291,14 @@ export const say: Record<string, string> = {
   home: "Salaam, I'm Mustafa. Hop in, and I'll show you what I build.",
   about: "I'm a full-stack developer at Meridian, building healthcare software from the UI to the API.",
   facts: 'A little over a year in: more than a hundred pages and components, and three production sites built solo.',
-  bridge: 'Over the bridge to HITEC City, where I joined Meridian as an intern in November 2025.',
-  'job-fulltime': 'Six months later I went full-time. Now I ship health record features from database to UI.',
-  'job-intern': 'As an intern I designed and built the company website, and the whole EPHD frontend.',
+  bridge: "Over the bridge, and on to work. I joined Meridian as an intern in November 2025.",
+  'job-intern': "I started as an intern. I designed and built the company website, and the whole EPHD frontend.",
+  'job-fulltime': "Six months later, they made me full-time. Now I ship health record features from database to UI.",
   timeline: 'From intern to the interview panel, in twelve months.',
-  'projects-title': "Ten projects ahead. Here's each one in a line.",
+  'projects-title': "Now the projects, on both sides of the road. Here's each one in a line.",
   ehr: 'Health Vision EHR: I built its Allergy and Immunology modules, from database to screen.',
   ephd: 'EPHD, a public health database: I built the entire frontend and connected its API.',
-  meridian: "Meridian's own website: I designed it in Figma and built it single-handedly.",
-  kaizen: "Kaizen Health: a healthcare client's website, designed and built solo.",
-  hvsite: 'The Health Vision product website: another solo design and build.',
+  websites: 'Three production websites: Meridian, Kaizen Health and Health Vision. I built the frontend of every one, solo.',
   hrms: 'HRMS, an HR system: I fixed bugs right across its frontend.',
   smartvision: 'SmartVision spots and names objects in live video, using Python and YOLOv3.',
   healthcare: 'Health Care Center: tell it your symptoms, typed or spoken, and it suggests likely diseases.',
@@ -331,7 +308,7 @@ export const say: Record<string, string> = {
   'skills-frontend': 'On the screen side: React, Next.js and TypeScript.',
   'skills-backend': 'Behind the screen: C# and ASP.NET Core, on SQL Server.',
   'skills-ai': "And where I'm heading: Python, computer vision and machine learning.",
-  'skills-tools': 'Around the code: Git, Azure DevOps, Figma, code reviews and mentoring.',
+  'skills-tools': "Around the code: Git, Azure DevOps, code reviews and mentoring.",
   education: "I'm back at college for an M.Tech in Computer Science, alongside the job.",
   certifications: 'Most of my extra training points one way: Python and machine learning.',
   activities: 'I also mentor, review code, and interviewed frontend candidates on campus.',
@@ -352,6 +329,9 @@ export const skills = [
   ['Domain', ['Electronic Health Records (EHR)', 'Healthcare IT']],
   ['Soft skills', ['Mentoring', 'Knowledge transfer', 'Technical interviewing', 'Event organising']],
 ] as [string, string[]][]
+
+/** Listed in the resume and Quick view, but left off the "Beyond the code" panel. */
+export const offPanel = ['Figma', 'Agile', 'Docker']
 
 /** The skills worth stopping for. `core` names come from the list above; `sign` is painted over the road. */
 export const skillStops = [

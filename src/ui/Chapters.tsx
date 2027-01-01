@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react'
 import {
-  about, activities, aiStory, certifications, contactLine, education, hero, jobs, now, person, posts, projects, say, shortSkill, skills, skillStops, timeline, usedIn,
+  about, activities, aiStory, certifications, contactLine, education, hero, jobs, now, offPanel, person, posts, projects, say, shortSkill, skills, skillStops, timeline, usedIn,
 } from '../content'
 import { jackpot, quickView, useStore } from '../state/journey'
 import { goTo, openProject } from '../state/useJourneyScroll'
+import { boardSide } from '../world/route'
 import { TinyNet } from './TinyNet'
 
 function Panel({ stop, side = 'left', children }: { stop: string; side?: 'left' | 'right'; children: ReactNode }) {
@@ -54,6 +55,14 @@ export function Proof({ core, onOpen }: { core: string[]; onOpen?: (id: string) 
     </dl>
   )
 }
+
+const path = [...jobs].reverse()
+/** Where this role sits on the way from intern to full-time. */
+const Steps = ({ now }: { now: string }) => (
+  <ol className="steps" aria-label="My path at Meridian">
+    {path.map((j) => <li key={j.id} aria-current={j.id === now ? 'step' : undefined}><b>{j.step}</b>{j.when}</li>)}
+  </ol>
+)
 
 function Arrived() {
   return useStore(jackpot) ? <p className="arrived"><span className="coin" aria-hidden="true" />You arrived with all eight skills. The fireworks are for you.</p> : null
@@ -115,19 +124,25 @@ export function Chapters() {
 
       <section id="experience" data-chapter="experience">
         <div className="scenic" data-stop="bridge" />
-        {jobs.map((j, i) => (
+        {path.map((j, i) => (
           <Panel key={j.id} stop={j.id} side="right">
             {i === 0 && <h2>Work experience</h2>}
+            {i === 0 && <p className="lead">One company: intern first, then full-time.</p>}
+            <Steps now={j.id} />
             <h3>{j.role}</h3>
-            <p className="meta">{j.org}<br />{j.type}, {j.when}, Hyderabad</p>
-            <ul className="points">{j.points.map((p) => <li key={p}>{p}</li>)}</ul>
+            <p className="meta">{j.org}, Hyderabad</p>
+            <ul className="points">{j.points.slice(0, 3).map((p) => <li key={p}>{p}</li>)}</ul>
+            <details className="more">
+              <summary>{j.points.length - 3} more from this role</summary>
+              <ul className="points">{j.points.slice(3).map((p) => <li key={p}>{p}</li>)}</ul>
+            </details>
             <Stack items={j.stack} />
           </Panel>
         ))}
         <Panel stop="timeline" side="right">
           <h3>Career timeline</h3>
           <ol className="timeline">
-            {timeline.map(([when, what]) => <li key={when}><time>{when}</time><span>{what}</span></li>)}
+            {[...timeline].reverse().map(([when, what]) => <li key={when}><time>{when}</time><span>{what}</span></li>)}
           </ol>
         </Panel>
       </section>
@@ -137,7 +152,7 @@ export function Chapters() {
           Company and client work first, then my own. Click any billboard to see it up close.
         </Gantry>
         {projects.map((p) => (
-          <Panel key={p.id} stop={p.id}>
+          <Panel key={p.id} stop={p.id} side={boardSide(p.id) > 0 ? 'left' : 'right'}>
             <h3>{p.title}</h3>
             <p className="meta">{p.kind}</p>
             <p>{p.what}</p>
@@ -165,7 +180,7 @@ export function Chapters() {
           {['Tools and process', 'Domain', 'Soft skills'].map((g) => (
             <div key={g} className="chips">
               <h3>{g}</h3>
-              <Stack items={chips(g)} />
+              <Stack items={chips(g).filter((s) => !offPanel.includes(s))} />
             </div>
           ))}
         </Panel>

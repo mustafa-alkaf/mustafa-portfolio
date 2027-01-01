@@ -8,7 +8,7 @@ import { coins, skillStops } from '../content'
 import { coinU, collected, driving, focus, jackpot, journey, reducedMotion } from '../state/journey'
 import { openProject } from '../state/useJourneyScroll'
 import {
-  boardPlane, boards, bunting, MERIDIAN, milestones, cableBridge, campus, charminar, fort, oldCity, streetLamps, techCity, billboards,
+  boardPlane, boards, bunting, CLOCK, milestones, oldLandmarks, PALACE, cableBridge, campus, charminar, fort, oldCity, streetLamps, techCity, billboards,
   type Baked,
 } from './buildings'
 import { Kit, seeded } from './kit'
@@ -79,10 +79,12 @@ function Greenery() {
       if (z < LAKE.from + 6 && z > LAKE.to - 6) continue
       if ((inOldCity && d < 28) || (inTech && d < 62 && !(d < 9 && d > 6.4)) || (inCampus && d < 66 && !(d < 11)) || (inFort && d < 22)) continue
       if (z > -36 && d < 30) continue
+      if (side > 0 && Math.abs(z - CLOCK.z) < 9 && d < 26) continue
+      if (side < 0 && Math.abs(z - PALACE.z) < 40 && d < 86) continue // a clear view of the palace
       if (z > -90 && side < 0) continue // open sky behind the headline
       if (side > 0 && z < -775 && z > -880 && d < 24) continue // camera side of the coin run
       if (side > 0 && z < -870 && z > -975 && d < 27) continue // camera side of the campus
-      if (side > 0 && z < -560 && z > -790 && d < 19) continue // keep billboards clear
+      if (z < -560 && z > -790 && d < 19) continue // keep billboards clear
       const s = beside(z, side * d)
       const y = groundAt(s.x, s.z)
       if (y < LAKE.level + 0.6) continue
@@ -458,31 +460,6 @@ function Network() {
   )
 }
 
-/** Painted sign on the Meridian office. */
-function OfficeSign() {
-  const map = useMemo(() => canvasTexture(1024, 200, (g) => {
-    g.fillStyle = '#16305c'
-    g.fillRect(0, 0, 1024, 200)
-    g.fillStyle = '#ffffff'
-    g.textAlign = 'center'
-    g.textBaseline = 'middle'
-    g.font = `900 148px ${FONT}`
-    g.fillText('MERIDIAN', 512, 112)
-  }), [])
-  const p = useMemo(() => {
-    const s = beside(MERIDIAN.z, MERIDIAN.side)
-    return { ...s, y: groundAt(s.x, s.z) - 0.5 }
-  }, [])
-  const material = useMemo(() => new MeshBasicMaterial({ map }), [map])
-  return (
-    <group position={[p.x, p.y, p.z]} rotation-y={p.yaw + Math.PI / 2}>
-      <mesh position={[0, 17.9, 6.03]} material={material}><planeGeometry args={[17.4, 3.4]} /></mesh>
-      <mesh position={[-9.03, 17.9, 0]} rotation-y={-Math.PI / 2} material={material}><planeGeometry args={[11.6, 2.27]} /></mesh>
-      <mesh position={[9.03, 17.9, 0]} rotation-y={Math.PI / 2} material={material}><planeGeometry args={[11.6, 2.27]} /></mesh>
-    </group>
-  )
-}
-
 /** Yellow-topped kilometre stones where each chapter begins. */
 function Milestones() {
   const list = useMemo(() => milestones.map(({ label, z }) => {
@@ -518,7 +495,7 @@ function Milestones() {
 }
 
 export function Landmarks() {
-  const sites = useMemo(() => [charminar(), oldCity(), cableBridge(), techCity(), billboards(), campus(), fort(), bunting()], [])
+  const sites = useMemo(() => [charminar(), oldCity(), oldLandmarks(), cableBridge(), techCity(), billboards(), campus(), fort(), bunting()], [])
   return (
     <>
       {sites.map((b, i) => (
@@ -532,7 +509,6 @@ export function Landmarks() {
       <Boards />
       <Coins />
       <SkillSigns />
-      <OfficeSign />
       <Milestones />
       <Network />
     </>

@@ -25,6 +25,9 @@ const spoken = [
 /** Names the voice gets wrong, corrected as sounds (IPA) rather than spelling. */
 const sounds = [[/m[ˈˌ]?ʌst[ˈˌ]?ɑːfə/g, 'mˈʊstəfɑː'], [/s[ˈˌ]?æl[ˈˌ]?ɑːm/g, 'səlˈɑːm']]
 
+/** Silence before each line: 0.6 s at 24 kHz. */
+const LEAD = 14400
+
 const tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'fp32', device: 'cpu' })
 const tokenizer = tts.tokenizer
 tts.tokenizer = (ipa, options) => tokenizer(sounds.reduce((t, [a, b]) => t.replace(a, b), ipa), options)
@@ -39,10 +42,13 @@ for (const [id, line] of Object.entries(say)) {
   const a = clip.audio
   let from = 0
   let to = a.length - 1
-  while (from < to && Math.abs(a[from]) < 0.01) from++
+  while (from < to && Math.abs(a[from]) < 0.004) from++
   while (to > from && Math.abs(a[to]) < 0.01) to--
-  const cut = a.slice(Math.max(0, from - 1200), Math.min(a.length, to + 2400))
-  const rms = Math.sqrt(cut.reduce((s, x) => s + x * x, 0) / cut.length)
+  const speech = a.slice(Math.max(0, from - 1200), Math.min(a.length, to + 2400))
+  // Safari and wireless headphones swallow the first moments of a sound, so let them swallow silence.
+  const cut = new Float32Array(LEAD + speech.length)
+  cut.set(speech, LEAD)
+  const rms = Math.sqrt(speech.reduce((s, x) => s + x * x, 0) / speech.length)
   const peak = cut.reduce((m, x) => Math.max(m, Math.abs(x)), 0)
   const gain = Math.min(0.11 / rms, 0.92 / peak)
   clip.audio = cut.map((x) => x * gain)
