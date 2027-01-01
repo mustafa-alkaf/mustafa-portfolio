@@ -134,7 +134,8 @@ export const stops: Record<string, number> = {
   'ai-net': -1088,
   contact: -1112,
 }
-projects.forEach((p, i) => (stops[p.id] = -563 - i * 23.5))
+/** The billboards share the stretch between the two signs evenly, however many there are. */
+projects.forEach((p, i) => (stops[p.id] = -563 - (i * 188) / (projects.length - 1)))
 
 export const COIN_FROM = -792
 export const COIN_STEP = -9.2

@@ -7,7 +7,7 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 const list = (items) => `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`
 const row = (left, right) => `<div class="row"><b>${esc(left)}</b><span>${esc(right)}</span></div>`
 const bare = (u) => u.replace('https://', '')
-const academic = c.projects.filter((p) => p.kind.startsWith('B.E.'))
+const academic = c.projects.filter((p) => /^(M\.Tech|B\.E\.)/.test(p.kind)).sort((a, b) => +b.kind.startsWith('M') - +a.kind.startsWith('M'))
 
 const html = `<!doctype html><meta charset="utf-8"><title>${c.person.name} - Resume</title><style>
 @page { size: A4; margin: 13mm 15mm }

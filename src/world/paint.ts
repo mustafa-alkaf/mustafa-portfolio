@@ -23,6 +23,7 @@ const palette: Record<string, [bg: string, ink: string, pop: string]> = {
   hrms: ['#3557b7', '#ffffff', '#9fe0d0'],
   smartvision: ['#171b2e', '#ffffff', '#4be3a4'],
   healthcare: ['#e9f3ee', '#143b3a', '#d8433b'],
+  caresentinel: ['#4b2465', '#ffffff', '#ffd23f'],
   portfolio: ['#ffc51f', '#1a1f2e', '#ffffff'],
 }
 
@@ -125,6 +126,26 @@ const emblems: Record<string, (g: CanvasRenderingContext2D, ink: string, pop: st
     g.fillRect(-100, -86, 200, 72)
     g.fillStyle = ink
     ;[30, 62, 96, 50, 80, 110, 66, 38, 74, 28].forEach((h, i) => g.fillRect(-140 + i * 30, 118 - h / 2, 14, h))
+  },
+  caresentinel(g, ink, pop, bg) {
+    g.fillStyle = ink
+    g.beginPath()
+    g.moveTo(0, -172)
+    g.quadraticCurveTo(70, -128, 142, -122)
+    g.quadraticCurveTo(150, 92, 0, 172)
+    g.quadraticCurveTo(-150, 92, -142, -122)
+    g.quadraticCurveTo(-70, -128, 0, -172)
+    g.fill()
+    g.fillStyle = bg
+    g.beginPath()
+    g.roundRect(-46, -112, 92, 222, 46)
+    g.fill()
+    ;['#e5402f', pop, '#3fc98a'].forEach((c, i) => {
+      g.fillStyle = c
+      g.beginPath()
+      g.arc(0, -66 + i * 65, 27, 0, 7)
+      g.fill()
+    })
   },
   portfolio(g, ink, pop) {
     g.fillStyle = ink
