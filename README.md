@@ -9,12 +9,13 @@ A portfolio you drive through. Scrolling takes a yellow auto-rickshaw across a m
 ## Things to try
 
 - **Play the drive** runs the whole route like a film.
-- **Narrate** reads out one line about each stop, using the browser's own voice. The same lines always show as captions.
+- **Narrate** reads out one line about each stop. The same lines always show as captions.
 - **Drive** hands you the auto: arrow keys, WASD or touch pads, H for the horn. The eight skill coins sit in both lanes, and traffic moves over for you.
 - **Skills** shows each core skill next to the projects it was used in. Click a project to see it up close.
 - **Click a billboard** for a close-up of the project.
 - **Collect all eight coins** and there are fireworks at the fort.
-- **Rain** and **Sound** switch on the monsoon and the engine. All sound is synthesised, so there are no audio files.
+- **Rain** and **Sound** switch on the monsoon and the engine. These sounds are synthesised in the browser.
+- **AI**, near the end, has a small neural network that trains in the browser. Tap it to add dots it doesn't expect.
 - **Ask driver** answers questions and takes you to the right place.
 - **Quick view** shows everything on one plain page.
 
@@ -41,7 +42,7 @@ Every push to `main` builds the site and publishes it to GitHub Pages ([deploy.y
 | --- | --- |
 | Any text, job, project or skill | `src/content.ts`, then run `npm run resume` |
 | A project close-up | `studies` in `src/content.ts` |
-| The narration | `say` in `src/content.ts`, one line per stop |
+| The narration | `say` in `src/content.ts`, one line per stop, then record it (below) |
 | Which skills get a spot on the road signs | `skillStops` in `src/content.ts` |
 | The driver's built-in answers | `src/driver.ts` |
 | Where each section sits on the road | `stops` in `src/world/route.ts` |
@@ -49,6 +50,18 @@ Every push to `main` builds the site and publishes it to GitHub Pages ([deploy.y
 | Day, sunset and night colours | `keys` in `src/world/Atmosphere.tsx` |
 | Buildings | `src/world/buildings.ts` |
 | Billboard artwork | `src/world/paint.ts` (every project `id` needs a palette and an emblem) |
+
+### Record the narration
+
+The voice is [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), which runs on your own computer. This needs macOS and downloads about 330 MB the first time:
+
+```bash
+npm install --no-save kokoro-js
+npm run narrate                # records the lines that changed
+npm run narrate -- am_fenrir   # records everything again in another voice
+```
+
+To use your own voice instead, replace the files in `public/voice/`; each is named after its stop. A line whose text has changed since it was recorded stays silent, so for your own recordings copy the new text into `src/voice.json` too.
 
 ### Add screenshots or a demo clip to a close-up
 

@@ -11,6 +11,7 @@ export const route = [
   ['skills', 'Skills'],
   ['education', 'Education'],
   ['activities', 'Activities'],
+  ['ai', 'AI'],
   ['contact', 'Contact'],
 ] as const
 

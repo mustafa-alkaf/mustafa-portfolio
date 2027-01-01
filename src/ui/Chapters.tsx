@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react'
 import {
-  about, activities, certifications, contactLine, education, hero, jobs, now, person, posts, projects, say, shortSkill, skills, skillStops, timeline, usedIn,
+  about, activities, aiStory, certifications, contactLine, education, hero, jobs, now, person, posts, projects, say, shortSkill, skills, skillStops, timeline, usedIn,
 } from '../content'
 import { jackpot, quickView, useStore } from '../state/journey'
 import { goTo, openProject } from '../state/useJourneyScroll'
+import { TinyNet } from './TinyNet'
 
 function Panel({ stop, side = 'left', children }: { stop: string; side?: 'left' | 'right'; children: ReactNode }) {
   return (
@@ -206,6 +207,20 @@ export function Chapters() {
           <h3 className="second">Writing</h3>
           <ul className="points">{posts.map((p) => <li key={p}>{p}</li>)}</ul>
           <a className="link" href={person.linkedin} target="_blank" rel="noreferrer">Read my posts on LinkedIn</a>
+        </Panel>
+      </section>
+
+      <section id="ai" data-chapter="ai">
+        <Panel stop="ai">
+          <h2>{aiStory.title}</h2>
+          {aiStory.paragraphs.map((p) => <p key={p}>{p}</p>)}
+          <a className="link" href={aiStory.link.href} target="_blank" rel="noreferrer">{aiStory.link.label}</a>
+          <p className="fine">{aiStory.note}</p>
+        </Panel>
+        <Panel stop="ai-net">
+          <h2>{aiStory.net.title}</h2>
+          <p>{aiStory.net.text}</p>
+          <TinyNet />
         </Panel>
       </section>
 

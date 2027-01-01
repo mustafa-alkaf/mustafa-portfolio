@@ -365,7 +365,7 @@ export function fort(): Baked {
   return { solid: k.build(), warm: warm.build() }
 }
 
-export const milestones = ([['ABOUT', 'about'], ['WORK', 'job-fulltime'], ['PROJECTS', 'projects-title'], ['SKILLS', 'skills-title'], ['STUDY', 'education'], ['AI', 'contact']] as const)
+export const milestones = ([['ABOUT', 'about'], ['WORK', 'job-fulltime'], ['PROJECTS', 'projects-title'], ['SKILLS', 'skills-title'], ['STUDY', 'education'], ['AI', 'ai']] as const)
   .map(([label, stop]) => ({ label, z: stops[stop] - 10 }))
 
 /** Street lamps along the whole route; also returns where each bulb hangs. */

@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit && tsc -p server",
     "preview": "vite preview",
     "resume": "node scripts/resume.mjs",
+    "narrate": "node scripts/narrate.mjs",
     "driver": "node --env-file-if-exists=.env server/driver.ts"
   },
   "dependencies": {

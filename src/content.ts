@@ -269,16 +269,16 @@ export const studies: Record<string, Study> = {
   },
   portfolio: {
     need: 'Most portfolios are read. This one is meant to be driven, and still be a complete, readable page.',
-    built: ['One road curve that ties every section of the page to a place in the city.', 'Buildings, vehicles, people, weather and sound, all generated in code.', 'Day and night as the light and dark themes, plus rain, free drive and a driver who answers questions.'],
+    built: ['One road curve that ties every section of the page to a place in the city.', 'Buildings, vehicles, people, weather and sound effects, all generated in code.', 'Day and night as the light and dark themes, plus rain, free drive and a driver who answers questions.'],
     hard: 'Keeping it smooth: each landmark is merged into a few meshes, and resolution drops automatically on slower machines.',
     flow: [{ label: 'Scroll or drive', mine: true }, { label: 'Point on the road', mine: true }, { label: 'Auto and camera', mine: true }, { label: 'Three.js scene', mine: true }],
-    numbers: [['0', '3D models downloaded'], ['0', 'audio files'], ['9', 'billboards']],
+    numbers: [['0', '3D models downloaded'], ['9', 'billboards'], ['1', 'neural network, learning live']],
   },
 }
 
 /**
  * The narration: one short line for each stop on the road, shown as a caption and read aloud
- * when "Narrate" is on. Keep each to a single breath.
+ * when "Narrate" is on. Keep each to a single breath, and run `npm run narrate` after a change.
  */
 export const say: Record<string, string> = {
   home: "Salaam, I'm Mustafa. Hop in, and I'll show you what I build.",
@@ -307,6 +307,8 @@ export const say: Record<string, string> = {
   certifications: 'Most of my extra training points one way: Python and machine learning.',
   activities: 'I also mentor, review code, and interviewed frontend candidates on campus.',
   now: "Right now I'm shipping health record features and studying machine learning.",
+  ai: "And this is where the road leads. I'm learning AI, and here's how far I've come.",
+  'ai-net': 'This one is real: a tiny neural network, learning in your browser as you watch.',
   contact: "That's my road so far. If you're going my way, get in touch.",
 }
 
@@ -377,6 +379,23 @@ export const now = [
   'Building a public full-stack project with React and ASP.NET Core',
   'Moving towards AI engineering',
 ]
+
+/** The last chapter. CareSentinel's figures are from docs/e1-triage.md and docs/symptom-model.md in its repository. */
+export const aiStory = {
+  title: 'The road to AI',
+  paragraphs: [
+    'It started with two college projects. SmartVision finds objects in live video, and Health Care Center suggests a likely disease from a list of symptoms. They showed me what machine learning can do. Now I want to know why it works.',
+    "So I'm back at college. My M.Tech covers machine learning and the mathematics behind it, and I study it alongside a full-time job building healthcare software.",
+    "My master's project, CareSentinel, brings the two together: a clinic platform with AI-assisted triage. It has already taught me to distrust a perfect score. The symptom dataset I began with usually gets reported at 100% accuracy, and I found out why: the test data repeats the training data.",
+    "So I rebuilt the model and put safety rules in front of it. On 41 test cases, the model alone missed 9 of the 15 emergencies. With the rules, it caught all 15. That's the AI I want to build: useful, open about its limits, and with a person making the final call.",
+  ],
+  link: { label: 'See CareSentinel on GitHub', href: 'https://github.com/mustafa-alkaf/CareSentinel' },
+  note: 'CareSentinel is a research project, not a medical device. All of its patient data is synthetic.',
+  net: {
+    title: 'Watch one learn',
+    text: "This small neural network is training in your browser right now, working out where the yellow dots live. Tap the picture to add dots it doesn't expect, and watch it change its mind.",
+  },
+}
 
 export const posts = [
   '12 Months at Meridian Technology Solutions: one year from intern to full-stack contributor',

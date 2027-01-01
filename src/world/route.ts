@@ -129,7 +129,9 @@ export const stops: Record<string, number> = {
   education: -905,
   certifications: -950,
   activities: -992,
-  now: -1040,
+  now: -1036,
+  ai: -1064,
+  'ai-net': -1088,
   contact: -1112,
 }
 projects.forEach((p, i) => (stops[p.id] = -563 - i * 23.5))

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { chapter, chatOpen, collected, driving, jackpot, journey, narrating, pedals, playing, quickView, raining, useStore } from '../state/journey'
-import { canSpeak, setNarrating } from '../state/narration'
+import { setNarrating } from '../state/narration'
 import { honk, setSound } from '../state/sound'
 import { route } from './Hud'
 
@@ -136,7 +136,7 @@ export function Dock() {
       ) : (
         <div className="dock" role="toolbar" aria-label="Ride controls">
           <Tile name="drive" label="Drive" onClick={() => { playing.set(false); chatOpen.set(false); driving.set(true) }} />
-          {canSpeak && <Tile name="voice" label="Narrate" on={voice} onClick={() => setNarrating(!voice)} />}
+          <Tile name="voice" label="Narrate" on={voice} onClick={() => setNarrating(!voice)} />
           <Tile name="sound" label="Sound" on={sound} onClick={() => { setSound(!sound); toggleSound(!sound) }} />
           <Tile name="rain" label="Rain" on={rain} onClick={() => raining.set(!rain)} />
           <Tile name="ask" label={<>Ask<span className="wide"> driver</span></>} on={chat} onClick={() => chatOpen.set(!chat)} />

@@ -43,9 +43,9 @@ export function answer(question: string): Reply {
     return { text: `Certifications and training: ${certifications.map(([c]) => c).join('; ')}.`, go: { id: 'education', label: 'Drive to education' } }
   if (has(q, 'study', 'studie', 'educat', 'degree', 'college', 'universit', 'm tech', 'mtech', 'b e ', 'cgpa', 'grade'))
     return { text: education.slice(0, 2).map((e) => `${e.title}, ${e.org}, ${e.when}.`).join(' ') + ' The B.E. finished with a CGPA of 8.34.', go: { id: 'education', label: 'Drive to education' } }
-  if (has(q, 'ai ', 'ml ', 'machine learning', 'artificial', 'vision', 'deep learning')) {
+  if (has(q, 'caresentinel', 'care sentinel', 'triage', 'ai ', 'ml ', 'machine learning', 'artificial', 'vision', 'deep learning')) {
     const ai = projects.filter((p) => p.stack.includes('Python'))
-    return { text: `AI is where Mustafa is heading next. The projects so far: ${ai.map((p) => `${p.board}, ${p.what[0].toLowerCase()}${p.what.slice(1, -1)}`).join('; and ')}.`, go: toProject(ai[0]) }
+    return { text: `AI is where Mustafa is heading next. The projects so far: ${ai.map((p) => `${p.board}, ${p.what[0].toLowerCase()}${p.what.slice(1, -1)}`).join('; and ')}. The master's project, CareSentinel, adds AI-assisted triage to a clinic platform.`, go: { id: 'ai', label: 'Drive to AI' } }
   }
   const tech = [...new Set(skills.flatMap(([, s]) => s))].filter((s) => clean(s).trim().length > 1 && q.includes(clean(s.replace(/\.js$/, ''))))
   if (tech.length) {
